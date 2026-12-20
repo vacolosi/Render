@@ -14,13 +14,13 @@ export function corner({box,wire,oak,timber,dark,turn,emit,r,finish}){
  turn(dark,-4.76,0,7.91,[[.17,0],[.25,.44],[.27,.46],[.27,.51],[.23,.51]])
  const leaves=[0x39552c,0x294023,0x566e32,0x305333].map(c=>std(c,.47))
  for(let i=0;i<13;i++){
- let a=[-4.76,.45,7.91],h=.5+r()*1.54,dx=r()*1.22-.58
+ let a=[-4.76,.45,7.91],h=.5+r()*1.54,dx=r()*1.39-.68
  for(let j=1;j<=10;j++){
  const b=[-4.76+dx*j/10+.056*Math.sin(i+j*.91),.45+h*j/10,7.9+.102*Math.cos(i+j*.68)]
  wire(a,b,dark,.011-.00066*j)
  if(j>3){
  const angle=(j%2?1:-1)*(.49+r()*.96)
- const leaf=new T.SphereGeometry(1,10,8).scale(.049,.129,.009)
+ const leaf=new T.SphereGeometry(1,10,8).scale(.042,.107,.003)
  const p=leaf.attributes.position
  for(let k=0;k<p.count;k++)p.setZ(k,p.getZ(k)+2*p.getY(k)**2)
  leaf.computeVertexNormals()

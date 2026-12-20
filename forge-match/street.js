@@ -21,8 +21,8 @@ export function consoleTable({box,wire,turn,ball,emit,oak,dark,timber,black,bras
  turn(brass,X,.895,z,[[.108,0],[.108,.022],[.06,.038],[.016,.05]])
  wire([X,.925,z],[X-.085,1.287,z],black,.014)
  wire([X-.085,1.287,z],[X+.097,1.356,z],brass,.013)
- emit(new T.CylinderGeometry(.061,.134,.143,24,1,true).rotateZ(-.58),black,X+.136,1.299,z)
- ball(glow(0xffce81,6),X+.17,1.239,z,.061)
+ emit(new T.CylinderGeometry(.061,.134,.143,24,1,true).rotateZ(-.58),black,X+.136,1.341,z)
+ ball(glow(0xffce81,6),X+.17,1.281,z,.061)
  const green=std(0x30492a)
  turn(cream,x+.53,.894,z,[[.076,0],[.095,.149],[.106,.17]])
  for(let j=0;j<12;j++){

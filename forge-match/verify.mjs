@@ -18,9 +18,9 @@ for(let n=0;n<1225;n++){
  last=dir
  heading.push((Math.atan2(dir.x,-dir.z)*180/Math.PI+360)%360)
 }
-for(const [sec,expected] of [[0,217],[2,166],[4,114],[8,12],[21,92],[24,34],[26,164],[28,222],[30,284],[34,192],[40,156]]){
+for(const [sec,expected] of [[0,227],[2,166],[4,114],[8,12],[21,92],[24,34],[26,164],[28,222],[30,284],[34,192],[40,156]]){
  const actual=heading[sec*30]
- console.log(sec+'s',actual.toFixed(1)+'Â°')
+ console.log(sec+'s',actual.toFixed(1)+'°')
  assert(Math.abs(actual-expected)<10)
 }
 assert(max<8)

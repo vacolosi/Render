@@ -196,7 +196,7 @@ function printBoard(r, title, lines, w = 768, h = 940) {
         c.stroke()
       }
       for(let j=0;j<8;j++){
-        const x=367+j*37,y=849-j*9
+        const x=367+j*37,y=899-j*6
         c.strokeRect(x,y-68,36,68)
         c.beginPath();c.moveTo(x,y-68);c.lineTo(x+18,y-93);c.lineTo(x+36,y-68);c.stroke()
       }
@@ -667,8 +667,8 @@ function room(g, t) {
     "12 — 5",
     "Ask us about the roof garden",
   ]);
-  box(dark, -2.87, 2.32, 8.45, 1.78, 2.14, 0.098, 0.023);
-  panel(menu, -2.87, 2.32, 8.385, 1.69, 2.05, P);
+  box(dark, -2.97, 2.49, 8.45, 1.64, 1.97, 0.098, 0.023);
+  panel(menu, -2.97, 2.49, 8.385, 1.56, 1.89, P);
   const sign = printBoard(r, "THE CULPEPER", [
     "*SPITALFIELDS",
     "WINTER  •  E1",
@@ -1248,6 +1248,7 @@ function dining(g, t) {
         [0, 0.01],
       ]);
   }
+  chair(-2.66,7.47,.18);
   for (const [x, z, n] of [
     [commonX, .746, 13],
     [8.32, -6.15, 2],
