@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Culpeper · Shot review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1215;color:#f6f4ef;font:15px system-ui}main{display:grid;height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:1100px;margin:auto;padding:12px;gap:10px}header,footer,nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:18px;font-weight:550;margin:0}small{color:#97c8c1;letter-spacing:2px;font-size:10px}video{min-height:0;height:100%;width:100%;object-fit:contain}button,select{background:#17272d;border:1px solid #2f454c;border-radius:6px;padding:8px 12px;color:inherit;cursor:pointer}button:hover,button.active{background:#b0e6d7;color:#102522}nav{min-width:0;width:100%;overflow:auto;flex-wrap:nowrap}nav button{white-space:nowrap}input{width:0;min-width:65px;flex:1;accent-color:#b0e6d7}output{font:13px monospace}#play{min-width:68px}a{color:#b0e6d7}#note{font-size:13px;color:#b4c6ca;margin:0} @media(max-width:600px){button,select{padding:7px;font-size:12px}main{padding:6px}small{display:none}}
+</style>
+<main>
+<header><h1>The Culpeper <small> &nbsp; SHOT REVIEW</small></h1><a href="Culpeper-Match.html">Open Studio ↗</a></header>
+<video playsinline preload="auto" src="Culpeper-Match-Full-Compare.mp4"></video>
+<footer>
+<nav aria-label="Shots"></nav>
+<button id="play">Play</button><button id="back" title="Previous frame (Left arrow)">−1f</button><button id="next" title="Next frame (Right arrow)">+1f</button>
+<input type="range" aria-label="Frame" min="0" max="1224" step="1" value="0">
+<output>00.00</output>
+<select aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<button id="loop" aria-pressed="false">Loop shot</button>
+<p id="note" hidden>Keep the comparison MP4 beside this page in Meridian Studio.</p>
+</footer></main>
+<script>
+const $=q=>document.querySelector(q),v=$('video'),slider=$('input'),shots=[[0,'Panelling'],[1.5,'Lamp'],[3.5,'Tree'],[5,'Bar'],[7,'Long table'],[15,'Lobby'],[19.5,'Crowd'],[23,'Side door'],[25,'Stairs'],[27.5,'Bar turn'],[30,'Return'],[34,'Windows'],[37.8,'Tree & table']]
+let active=-1,loop=-1
+const jump=n=>{v.currentTime=Math.max(0,Math.min(1224,n))/30}
+const setLoop=i=>{loop=i;$('#loop').classList.toggle('active',i>=0);$('#loop').setAttribute('aria-pressed',String(i>=0))}
+shots.forEach(([time,name],i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(loop>=0)setLoop(i);jump(time*30)};$('nav').append(b)
+})
+function update(){
+ let t=v.currentTime
+ if(loop>=0&&(t>=(shots[loop+1]?.[0]??40.829)||v.ended)){jump(shots[loop][0]*30);if(v.ended)v.play();t=shots[loop][0]}
+ const i=shots.findLastIndex(([s])=>t>=s)
+ if(active!==i){active=i;Array.from($('nav').children).forEach((b,j)=>b.classList.toggle('active',i===j))}
+ slider.value=Math.floor(t*30+.001);$('output').textContent=t.toFixed(2)+' s'
+ requestAnimationFrame(update)
+}
+</script>
+<script>
+const step=d=>{v.pause();setLoop(-1);jump(+slider.value+d)}
+v.onclick=$('#play').onclick=()=>v.paused?v.play():v.pause()
+v.onpause=()=>$('#play').textContent='Play'
+v.onplay=()=>$('#play').textContent='Pause'
+v.onerror=()=>$('#note').hidden=false
+slider.oninput=()=>{setLoop(-1);jump(+slider.value)}
+$('#back').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
+$('select').onchange=e=>v.playbackRate=+e.target.value
+$('#loop').onclick=()=>setLoop(loop<0?active:-1)
+document.onkeydown=e=>{if(e.target.matches('select,input'))return
+if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
+update()
+</script></html>
+

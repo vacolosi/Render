@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meridian Studio • Culpeper Match</title><link rel="license" href="Culpeper-Cast-Credits.md">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="world.css" />
+  </head>
+  <body>
+    <header>
+      <svg class="logo" viewBox="0 0 36 32">
+        <path
+          fill="#84ebcd"
+          d="M0 28 13 4h6L6 28zm10 0L23 4h2l11 24h-7l-6-14-7 14z"
+        /></svg
+      ><strong>Meridian</strong><small>STUDIO</small> <b></b
+      ><button id="new" title="New world  Ctrl N">@FilePlus2 New</button
+      ><button id="open" title="Open world  Ctrl O">@FolderOpen</button
+      ><button id="save" title="Save world  Ctrl S">@Save</button>
+      <input id="title" maxlength="60" aria-label="World name" /><span
+        id="status"
+      ></span>
+      <div class="grow"></div>
+      <button id="undo" title="Undo  Ctrl Z">@Undo2</button
+      ><button id="redo" title="Redo  Ctrl Y">@Redo2</button><b></b
+      ><a href="sequence.html" title="Original cinematic editor"
+        >@Clapperboard Sequence</a
+      >
+      <button id="help" title="Keyboard shortcuts">@CircleHelp</button
+      ><button id="export" class="primary">@ArrowUpFromLine Export</button>
+    </header>
+    <aside>
+      <h3>
+        @ListTree Hierarchy <small id="count"></small>
+        <div class="grow"></div>
+        <button id="add" title="Add object">@Plus</button>
+      </h3>
+      <label class="search"
+        >@Search<input id="find" placeholder="Filter objects"
+      /></label>
+      <div id="tree"></div>
+      <nav>
+        <button id="copy" title="Duplicate   Ctrl D">@Copy Duplicate</button>
+        <div class="grow"></div>
+        <button id="delete" title="Delete object">@Trash2</button>
+      </nav>
+    </aside>
+    <main>
+      <nav id="tools">
+        <button title="Select  V" data-mode="">@MousePointer2</button
+        ><button title="Move  W" data-mode="translate">@Move</button
+        ><button title="Rotate  E" data-mode="rotate">@Rotate3d</button
+        ><button title="Scale  R" data-mode="scale">@Scaling</button><b></b>
+        <button id="space" title="Transform space">@Globe World</button
+        ><button id="snap" title="Snap by 0.25 units and 15 degrees">
+          @Magnet
+        </button>
+        <div class="grow"></div>
+        <button id="landscape" title="Generate landscape">
+          @Mountain Landscape</button
+        ><button id="director" title="Design camera move">
+          @WandSparkles Director</button
+        ><b></b><button id="frame" title="Frame selection  F">@Focus</button
+        ><button id="showGrid" title="Grid  G">@Grid3x3</button
+        ><button id="big" title="Enlarge viewport  Tab">@Maximize</button>
+      </nav>
+      <section id="view">
+        <span id="budget" hidden></span><span id="badge"></span
+        ><span id="tip"
+          >Orbit · Drag &nbsp; / &nbsp; Pan · Right drag &nbsp; / &nbsp; Zoom ·
+          Wheel</span
+        >
+        <div id="loading">Starting renderer…</div>
+      </section>
+      <nav class="transport">
+        <button id="start" title="Start">@SkipBack</button
+        ><button id="play" title="Preview camera  Space">@Play</button
+        ><output></output
+        ><input
+          type="range"
+          id="scrub"
+          min="0"
+          max="1"
+          step=".0001"
+          value="0"
+        /><button id="listen" title="Listen to weather">@VolumeX</button
+        ><button id="path">@Spline Camera path</button>
+      </nav>
+    </main>
+    <article>
+      <h3>
+        @SlidersHorizontal Inspector
+        <div class="grow"></div>
+        <button id="world" title="World settings">@Sun World</button>
+      </h3>
+      <div id="props"></div>
+    </article>
+    <footer>
+      <nav>
+        <button data-tab="models">@Package Assets</button
+        ><button data-tab="build">@Shapes Build</button
+        ><button data-tab="materials">@SwatchBook Materials</button
+        ><button data-tab="camera">@Video Camera</button>
+        <div class="grow"></div>
+        <label class="search"
+          >@Search<input id="query" placeholder="Search library" /></label
+        ><button id="import">@Upload Import</button>
+      </nav>
+      <div id="shelf"></div>
+    </footer>
+    <input
+      type="file"
+      hidden
+      id="source"
+      multiple
+      accept=".glb,.gltf,.obj"
+    /><input type="file" hidden id="project" accept=".json,.meridian" /><input
+      type="file"
+      hidden
+      id="image"
+      accept="image/png,image/jpeg,image/webp"
+    />
+    <div id="toast" hidden></div>
+    <dialog>
+      <h3>
+        <span></span>
+        <div class="grow"></div>
+        <button id="close">@X</button>
+      </h3>
+      <div id="content"></div>
+    </dialog>
+    <script src="glyphs.js"></script>
+    <script src="webm-muxer.js"></script>
+    <script src="match-world.js"></script>
+  </body>
+</html>
+
+
+

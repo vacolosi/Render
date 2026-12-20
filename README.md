@@ -1,6 +1,27 @@
 # Meridian Studio source
 
-The current Culpeper walkthrough lives in **forge-cast**. Open **Culpeper-Cast.html** in the assembled Studio folder and press Play. Import **Culpeper-Cast.world.json** to restore the lighting and camera keys.
+## The Culpeper walkthrough
+
+The latest scene is **Culpeper-Match.html**. Open it with the local library and play from the first key. To reset the scene, import Culpeper-Match.world.json. The 40.84 second walk starts facing the panelled wall.
+
+The paired video player in **Culpeper-Review.html** needs Culpeper-Match-Full-Compare.mp4 in the same directory. Use the shot names to jump, loop a shot, change the speed or step by one frame. The local comparison video includes the original audio. Reference footage and exports stay out of version control.
+
+Run npm install, npm run icons, npm run build:match and npm run test:match. This verifies the saved path headings and continuity. Run node forge-match/check.cjs with the assembled library and Chrome for visual checks. The Studio build requires the local library and webm-muxer.js described below.
+
+The camera uses timed landmarks in forge-match/walk.js. The camera motion between landmarks is estimated. The handheld offsets in handheld.js come from optical flow on the phone video. They capture small movements, including some motion from the crowd. They do not provide surveyed camera poses. The interactive tour uses those offsets for the 165-key path. Changing the number of keys disables that layer.
+
+To regenerate the offsets locally, install NumPy and opencv-python-headless and run the following commands from the project folder. Supply the original portrait video at the path shown or substitute its location.
+
+~~~sh
+ffmpeg -i IMG_7787.MOV -vf "fps=30,scale=270:480" -an -preset veryfast -crf 13 track.mp4
+python forge-match/track.py track.mp4
+npm run build:match
+~~~
+
+## Previous Cast edition
+
+
+The earlier Culpeper walkthrough lives in **forge-cast**. Open **Culpeper-Cast.html** in the assembled Studio folder and press Play. Import **Culpeper-Cast.world.json** to restore the lighting and camera keys.
 
 ## Building from Git
 
@@ -91,5 +112,6 @@ The interactive adaptations use grouped geometry. The station and apartment shel
 The compiled app is ready to run. For source changes use Node, npm install and npm run build from this directory. Keep the original Animation sources alongside Meridian Studio. The build adapts those sources and uses the prepackaged library for additional models. Preserve the library directory when rebuilding. Run node forge/build.mjs ui to rebuild only the interface and renderer. npm test launches Chrome against the editor in a temporary profile. npm run test:sequence checks the original editor. Tests write previews to the working directory.
 
 The forge directory contains the builder, scene templates, renderer, geometry selection, project I/O, export and tests. See the bundled Three.js, Lucide and webm-muxer licenses, [temple asset credits](Temple%20credits.md) and [space imagery credits](Space%20credits.html). The included furniture models and surface maps come from the original project's Poly Haven assets.
+
 
 

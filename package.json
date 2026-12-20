@@ -3,6 +3,8 @@
   "version": "3.0.0",
   "private": true,
   "scripts": {
+    "build:match": "node forge-match/build.mjs cast",
+    "test:match": "node forge-match/verify.mjs",
     "build:cast": "node forge-cast/build.mjs cast",
     "build:gallery": "node forge-gallery/build.mjs gallery",
     "build": "node forge/build.mjs",
@@ -19,4 +21,5 @@
     "webm-muxer": "5.1.4"
   }
 }
+
 
