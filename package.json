@@ -1,0 +1,22 @@
+{
+  "name": "meridian-studio",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "build:cast": "node forge-cast/build.mjs cast",
+    "build:gallery": "node forge-gallery/build.mjs gallery",
+    "build": "node forge/build.mjs",
+    "test": "node forge/test.cjs",
+    "build:sequence": "node sources/build.mjs",
+    "test:sequence": "node sources/check.cjs",
+    "icons": "node forge/icons.cjs && node sources/icons.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "three": "0.187.0",
+    "lucide": "1.94.0",
+    "webm-muxer": "5.1.4"
+  }
+}
+

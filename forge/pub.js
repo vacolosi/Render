@@ -1,0 +1,1225 @@
+import { counter, path, length } from "./horseshoe.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { crowd, finishes } from "./taproom.js";
+import * as T from "three/webgpu";
+import { reflector, float } from "three/tsl";
+import {
+  geometry,
+  glow,
+  std,
+  mesh,
+  pineTip,
+  inst,
+  canvasMap,
+} from "./alpine.js";
+const P = Math.PI,
+  S = Math.sin,
+  C = Math.cos,
+  V = (...a) => new T.Vector3(...a);
+export const pub = {
+  taproom: "Victorian pub",
+  tapbar: "Backlit bar",
+  taptables: "Dining room",
+  taplights: "Pendant lights",
+  taptree: "Christmas tree",
+  tapfoliage: "Window garden",
+  tappeople: "Evening crowd",
+};
+const commonX = -2.12;
+const lamps = [
+  [0.75, 2.45],
+  [0.75, -0.72],
+  [1.97, -4.61],
+  [4.18, -5.47],
+  [6.44, -4.61],
+  [7.46, -1.79],
+  [7.46, 1.35],
+  [-2.12, 2],
+  [-2.12, -1.77],
+  [-1.85, -6.41],
+  [8.32, -6.7],
+  [-2.11, 6.6],
+  [3.56, 3.81],
+];
+export function pubTour(d, add, key) {
+  d.duration = 40.84;
+  d.tour = true;
+  Object.assign(d.env, {
+    sky: "#131b22",
+    fill: 0.135,
+    exposure: 1.01,
+    power: 0,
+    shadow: false,
+    fog: 0.012,
+  });
+  Object.assign(d.film, {
+    contact: 0.8,
+    bounce: 0.37,
+    glow: 0.095,
+    vignette: 0.29,
+    warmth: -0.04,
+    blur: 0.074,
+  });
+  for (const k of Object.keys(pub))
+    add(k, k === "taptree" ? [4.45, 0, 4.84] : [0, 0, 0]);
+  for (const [i, [x, z]] of lamps.entries()) {
+    const n = add(
+      "lamp",
+      [x, 2.32, z],
+      undefined,
+      0,
+      null,
+      "Opal pendant " + (i + 1),
+    );
+    n.light = { color: "#ffd69f", power: i === 4 ? 7 : 6.6, range: 4.95 };
+    if ([1, 7, 8].includes(i)) {
+      n.light.power = 3.25;
+      const key = add(
+        "spot",
+        [x, 2.29, z],
+        undefined,
+        0,
+        null,
+        "Pool of light",
+      );
+      key.light = {
+        color: "#ffe8c6",
+        power: 6.55,
+        range: 4.3,
+        angle: 63,
+        shadow: true,
+      };
+    }
+  }
+  for (const [x, y, z, p, col] of [
+    [4.17, 1.87, 4.86, 4, 0xffd390],
+    [3.34, 2.18, 1.7, 5, 0xffce94],
+    [3.34, 2.23, -0.69, 5, 0xffcb85],
+    [-4.78, 2.25, -3.55, 3, 0x9dccff],
+    [-4.78, 2.2, 2.32, 4, 0xc4dafa],
+    [-1.51, 1.78, 7.92, 5, 0xffaf63],
+    [4.66, 2.4, 7.52, 5, 0xffc588],
+    [0.27, 1.83, -8, 5, 0xf5ad7c],
+  ]) {
+    const n = add("lamp", [x, y, z], undefined, 0, null, "Local fill");
+    n.light = { color: "#" + col.toString(16), range: 4.75, power: p };
+  }
+  // Equal-time control points with heading relative to the street.
+  function pose([x, z, yaw, pitch = 0, fov = 75, h = 1.61]) {
+    const a = (yaw * P) / 180;
+    return key(
+      [x, h, z],
+      [x + S(a) * 3.4, h + pitch * 0.059, z - C(a) * 3.4],
+      fov,
+    );
+  }
+  d.path = [
+    [3.59, 6.59, 79, 7, 71],
+    [3.13, 6.28, 55, 5, 73],
+    [2.68, 5.85, 24, 4],
+    [1.81, 5.56, 6, 3],
+    [0.33, 5.19, -21, -2],
+    [-1.09, 4.67, -27, -3],
+    [-2.62, 4.48, -15, -3],
+    [-3.94, 3.95, 6, -1],
+    [-4.02, 2.31, 15, -2],
+    [-4.1, 0.44, 19, -5],
+    [-4.09, -1.49, 13, -2],
+    [-4.13, -3.32, 5, 1],
+    [-4.2, -5.25, 11, 1],
+    [-3.7, -6.1, 53, -3],
+    [-2.62, -6.19, 94, 0],
+    [-1.1, -5.68, 126, 3],
+    [-0.29, -4.57, 165, 2],
+    [-0.21, -2.76, 151, 4],
+    [-0.3, -1.02, 127, 3],
+    [-0.35, 0.76, 91, 2],
+    [-0.39, 2.82, 98, 2],
+    [-0.28, 4.54, 124, 5],
+    [0.32, 5.47, 94, 3],
+    [1.18, 5.78, 59, 2],
+    [1.52, 5.46, 30, 3],
+    [0.92, 4.92, -12, 5],
+    [-0.13, 4.36, -46, -3],
+    [-0.49, 3.69, -81, -6],
+    [-0.41, 2.18, -90, -5],
+    [-0.35, 0.8, -60, -2],
+    [-0.15, -0.61, -47, -2],
+    [-0.11, -2.12, -40, 1],
+    [-0.2, -3.65, 8, 0],
+    [0.92, -5.22, 65, 2],
+    [2.77, -6.21, 127, 1],
+    [4.15, -6.43, 180, 0],
+    [4.98, -6.42, 201, -1],
+    [4.66, -6.56, 236, 0],
+    [3.42, -6.63, 276, 0],
+    [1.68, -6.31, 288, 1],
+    [0.05, -5.87, 259, 0],
+    [-1.61, -5.48, 231, 0],
+    [-3.4, -4.9, 195, 0],
+    [-4, -3.47, -194, -2],
+    [-4, -1.09, -198, 0],
+    [-3.99, 1.58, -205, -3],
+    [-3.79, 3.78, -222, 1],
+    [-3.07, 5.15, -253, 3],
+  ].map(pose);
+  d.view = pose([0.33, -6.29, 132, 3, 75]);
+  return d;
+}
+function printBoard(r, title, lines, w = 768, h = 940) {
+  const t = canvasMap(w, h, (c) => {
+    c.fillStyle = "#1c1e1b";
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = "#beb596";
+    c.lineWidth = 3;
+    c.strokeRect(14, 14, w - 28, h - 28);
+    c.strokeRect(22, 22, w - 44, h - 44);
+    c.textAlign = "center";
+    c.fillStyle = "#efebd5";
+    c.font = "bold " + Math.min(74, (w / title.length) * 1.21) + "px Georgia";
+    c.fillText(title, w * 0.5, 110);
+    c.fillStyle = "#cbbd92";
+    c.font = "italic 32px Georgia";
+    c.fillText("Commercial Street    •    E1", w / 2, 168);
+    c.fillRect(54, 200, w - 108, 1);
+    lines.forEach((s, i) => {
+      c.save();
+      c.translate(w / 2, 255 + (i * (h - 285)) / lines.length);
+      c.rotate(0.021 * (r() - 0.5));
+      c.font = s[0] === "*" ? "bold 35px Georgia" : "italic 31px Georgia";
+      c.fillStyle = s[0] === "*" ? "#e8d39d" : "#ece8d9";
+      c.fillText(s.replace("*", ""), 0, 0);
+      c.restore();
+    });
+    for (let i = 0; i < 120000; i++) {
+      c.fillStyle = r() < 0.5 ? "#eff4ec0b" : "#11130c20";
+      c.fillRect(r() * w, r() * h, r() * 5, 2);
+    }
+  });
+  return new T.MeshBasicMaterial({ map: t, color: 0x9d896f });
+}
+function make(g, tex, seed) {
+  const tools = geometry(g, seed),
+    { box, emit, rod, rand: r } = tools;
+  const timber = tex(2, 0xbc997e, 0.74, 0.42),
+    dark = tex(2, 0x765849, 0.67, 0.54),
+    oak = tex(2, 0xf3dcc4, 0.82, 0.59),
+    iron = std(0x191c1a, 0.43, 0.41),
+    brass = std(0xc69d5f, 0.24, 0.76),
+    cream = std(0xc2b396, 0.48),
+    black = std(0x111416);
+  const wire = (a, b, m = iron, r = 0.008) => rod(m, V(...a), V(...b), r, r, 6);
+  const panel = (m, x, y, z, w, h, a = 0) => {
+    const o = mesh(g, new T.PlaneGeometry(w, h), m, x, y, z);
+    o.rotation.y = a;
+    o.noShadow = true;
+    return o;
+  };
+  const ball = (m, x, y, z, a, b = a, d = a) =>
+    emit(new T.SphereGeometry(1, 10, 8).scale(a, b, d), m, x, y, z);
+  const turn = (m, x, y, z, pts, n = 18) =>
+    emit(
+      new T.LatheGeometry(
+        pts.map(([a, b]) => new T.Vector2(a, b)),
+        n,
+      ),
+      m,
+      x,
+      y,
+      z,
+    );
+  return {
+    ...tools,
+    r,
+    timber,
+    dark,
+    oak,
+    iron,
+    brass,
+    cream,
+    black,
+    wire,
+    panel,
+    ball,
+    turn,
+  };
+}
+function room(g, t) {
+  const {
+    box,
+    emit,
+    wire,
+    panel,
+    timber,
+    dark,
+    oak,
+    iron,
+    brass,
+    cream,
+    black,
+    r,
+    finish,
+  } = make(g, t, 538);
+  const plaster = t(1, 0xc5b39c, 0.96, 0.55),
+    brick = t(0, 0xe6c8b6, 1, 0.86),
+    ceiling = t(3, 0x222624, 0.51, 0.26),
+    floor = t(6, 0xad9484, 1, 0.72);
+  const glass = new T.MeshPhysicalMaterial({
+    color: 0x7292a1,
+    metalness: 0.55,
+    roughness: 0.15,
+    transparent: true,
+    opacity: 0.18,
+    side: T.DoubleSide,
+    depthWrite: false,
+  });
+  box(dark, 2, -0.095, 0, 15.5, 0.12, 17.3);
+  const boards = new T.PlaneGeometry(15.32, 17.21);
+  const coords = boards.attributes.uv;
+  for (let j = 0; j < 4; j++)
+    coords.setXY(j, coords.getY(j) * 8.6, coords.getX(j) * 7.66);
+  mesh(g, boards, floor, 2, 0, 0).rotation.x = -P / 2;
+  // Octagonal tile apron and black slate keys along the bar.
+  for (let i = 0; i < 39; i++)
+    for (let j = 0; j < 51; j++) {
+      const x = 0.62 + i * 0.194,
+        z = -5.98 + j * 0.194;
+      const dist = Math.hypot(x - 4.18, Math.min(0, z + 2.32));
+      if (dist > 3.55 || dist < 2.13) continue;
+      box(cream, x, 0.002, z, 0.192, 0.006, 0.192);
+      box(black, x + 0.096, 0.006, z + 0.096, 0.067, 0.003, 0.067, 0, P / 4);
+    }
+  for (let i = 0; i < 77; i++)
+    box(ceiling, 2, 3.974, -8.48 + i * 0.224, 15.3, 0.083, 0.219);
+  for (let i = -2; i <= 2; i++)
+    box(ceiling, i * 2.55, 3.81, 0, 0.197, 0.26, 17.1, 0.012);
+  for (let z = -8; z <= 8; z += 4) {
+    box(ceiling, 2, 3.726, z, 15.31, 0.32, 0.274, 0.016);
+    box(iron, 2, 3.55, z, 15.29, 0.033, 0.31);
+  }
+  box(plaster, 5.7, 1.99, 6.2, 0.18, 4, 4.8);
+  box(plaster, 7.7, 2, 3.85, 4.1, 4, 0.2);
+  box(plaster, 0, 2, 8.61, 11.4, 4, 0.2);
+  const wall = new T.PlaneGeometry(11.35, 4, 570, 200);
+  const uv = wall.attributes.uv;
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(i, uv.getX(i) * 5.49, uv.getY(i) * 1.935);
+  mesh(g, wall, brick, 0, 2, 8.485).rotation.y = P;
+  for (let i = 0; i < 8; i++) {
+    const z = 4.12 + i * 0.538;
+    box(timber, 5.567, 1.114, z, 0.091, 2.22, 0.52);
+    for (const y of [0.23, 1.19, 2.15])
+      box(oak, 5.513, y, z, 0.032, 0.045, 0.525, 0.005);
+    for (const dz of [-0.214, 0.214])
+      box(dark, 5.51, 1.19, z + dz, 0.028, 1.93, 0.035);
+  }
+  const window = (x, z, L, along) => {
+    const trim = std(0x57544a, 0.42, 0.24);
+    const seg = (m, u, y, w, h, d, a = 0) =>
+      box(
+        m,
+        x + (along ? a : u),
+        y,
+        z + (along ? u : a),
+        along ? d : w,
+        h,
+        along ? w : d,
+      );
+    seg(timber, 0, 0.39, L, 0.78, 0.195);
+    seg(glass, 0, 2.15, L, 2.7, 0.016);
+    seg(iron, 0, 3.71, L, 0.57, 0.28);
+    for (let y of [0.14, 0.78, 2.78, 3.31]) seg(dark, 0, y, L, 0.095, 0.209);
+    for (let i = 0; i <= Math.round(L / 0.49); i++) {
+      const f = i / Math.round(L / 0.49);
+      seg(
+        i % 5 ? trim : dark,
+        (f - 0.5) * L,
+        2.11,
+        i % 5 ? 0.028 : 0.127,
+        2.78,
+        i % 5 ? 0.046 : 0.15,
+      );
+    }
+    seg(trim, 0, 1.99, L, 0.034, 0.05);
+    seg(oak, 0, 0.978, L, 0.066, 0.42, along ? 0.23 : 0.21);
+  };
+  const reflected = reflector({ resolutionScale: 0.33 });
+  const glazing = new T.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+  });
+  glazing.colorNode = reflected.rgb.mul(0.76);
+  glazing.opacityNode = float(0.32);
+  const image = panel(glazing, -5.52, 2.1, 0.08, 16.84, 2.51, P / 2);
+  image.add(reflected.target);
+  glazing.addEventListener("dispose", () => reflected.dispose());
+  window(-5.61, 0.08, 16.9, true);
+  window(3.06, -8.44, 13.14, false);
+  window(9.6, -2.3, 12.37, true);
+  for (const x of [-5.46, -3.53])
+    box(timber, x, 1.79, -8.39, 0.145, 3.63, 0.19);
+  box(timber, -4.49, 3.24, -8.45, 2, 0.57, 0.14);
+  for (const side of [-1, 1]) {
+    const x = -4.49 + side * 0.58;
+    box(glass, x, 1.66, -8.09, 0.92, 2.18, 0.03, 0, -side * 0.89);
+    for (const y of [0.32, 0.68, 1.32, 1.99, 2.65])
+      box(
+        timber,
+        x,
+        y,
+        -8.09,
+        0.96,
+        y < 0.4 ? 0.63 : 0.084,
+        0.09,
+        0.006,
+        -side * 0.89,
+      );
+    for (const d of [-0.45, 0.45])
+      box(
+        timber,
+        x + d * 0.63,
+        1.38,
+        -8.09 + d * side * 0.777,
+        0.09,
+        2.7,
+        0.087,
+        0.008,
+        -side * 0.89,
+      );
+  }
+  const exit = glow(0x24a770, 1.34);
+  box(exit, -4.45, 2.94, -8.1, 0.52, 0.17, 0.08);
+  box(glow(0xe8ffe7, 1.9), -4.35, 2.94, -8.05, 0.089, 0.125, 0.01);
+  for (const [x, z] of [
+    [-0.82, 6.37],
+    [7.52, 3.24],
+    [7.34, -2.5],
+  ]) {
+    wire([x, 0, z], [x, 3.84, z], iron, 0.088);
+    for (const y of [0.07, 0.86, 3.28, 3.51])
+      wire([x, y - 0.04, z], [x, y + 0.04, z], brass, 0.115);
+  }
+  // Back staircase.
+  for (let i = 0; i < 19; i++) {
+    const x = 0.39 + i * 0.263,
+      y = 0.16 + i * 0.176;
+    box(dark, x, y, 7.77, 0.283, 0.149, 1.3);
+    box(oak, x, y + 0.074, 7.76, 0.288, 0.02, 1.35);
+    wire([x, y, 7.095], [x, y + 0.93, 7.095], iron, 0.018);
+  }
+  wire([0.25, 1.02, 7.1], [5.31, 4.43, 7.1], timber, 0.055);
+  box(iron, 2.76, 1.72, 7.09, 0.09, 0.14, 0.092);
+  emit(
+    new T.BoxGeometry(6.04, 0.29, 0.15).rotateZ(0.589),
+    dark,
+    2.81,
+    1.59,
+    7.075,
+  );
+  const menu = printBoard(r, "THE CULPEPER", [
+    "*FROM THE KITCHEN",
+    "Sourdough   •   Cultured butter",
+    "Oysters   •   Shallot vinegar",
+    "Beef pie   •   Winter greens",
+    "Fish and chips   •   Tartare",
+    "*TODAY ON TAP",
+    "Pale ale     /     Porter     /     Cider",
+    "*SUNDAY ROAST",
+    "12 — 5",
+    "Ask us about the roof garden",
+  ]);
+  box(dark, -2.87, 2.32, 8.45, 1.78, 2.14, 0.098, 0.023);
+  panel(menu, -2.87, 2.32, 8.385, 1.69, 2.05, P);
+  const sign = printBoard(r, "THE CULPEPER", [
+    "*SPITALFIELDS",
+    "WINTER  •  E1",
+    "*ALES  &  WINES",
+    "Ask us about the specials",
+  ]);
+  panel(sign, 5.48, 2.03, 5.93, 1.3, 1.62, -P / 2);
+  finish();
+}
+function bar(g, t) {
+  const {
+    r,
+    box,
+    wire,
+    ball,
+    turn,
+    panel,
+    timber,
+    dark,
+    oak,
+    iron,
+    brass,
+    cream,
+    black,
+    finish,
+    emit,
+  } = make(g, t, 61);
+  const top = t(5, 0xa49895, 0.48, 0.24),
+    led = glow(0xffcf91, 4),
+    line = glow(0xffdb9b, 1.4);
+  const wash = canvasMap(256, 512, (c, w, h) => {
+    const l = c.createLinearGradient(0, 0, 0, h);
+    l.addColorStop(0, "#ffebc4ef");
+    l.addColorStop(0.074, "#ffdcb95a");
+    l.addColorStop(0.33, "#ffc28f1c");
+    l.addColorStop(1, "#ffa47500");
+    c.fillStyle = l;
+    c.fillRect(0, 0, w, h);
+  });
+  const lightPool = new T.MeshBasicMaterial({
+    map: wash,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  });
+  counter(
+    { box, wire, emit, brass, timber, dark, oak, black, iron },
+    { g, top, led, lightPool },
+  );
+  for (let side of [1, -1]) {
+    const rack = new T.Group();
+    rack.position.set(4.18 - side * 5.496, 0, 1.05);
+    rack.scale.set(side, 1, 0.555);
+    g.add(rack);
+    shelves(rack, t, side);
+  }
+  function shelves(g, t, side) {
+    const { r, box, wire, panel, timber, dark, brass, finish } = make(
+      g,
+      t,
+      311 + side,
+    );
+    box(timber, 5.23, 0.51, -0.8, 0.69, 1.02, 7.83);
+    if (side === 1) {
+      const mirror = reflector({ resolutionScale: 0.42 }),
+        m = new T.MeshBasicNodeMaterial();
+      m.colorNode = mirror.rgb.mul(0.6);
+      const o = panel(m, 5.496, 2.29, -0.8, 7.78, 2.65, -P / 2);
+      o.add(mirror.target);
+      m.addEventListener("dispose", () => mirror.dispose());
+    } else box(dark, 5.49, 2.3, -0.8, 0.02, 2.63, 7.78);
+    for (let i = 0; i < 8; i++) {
+      const z = -4.7 + i * 1.11;
+      box(dark, 5.29, 2.24, z, 0.43, 2.69, 0.069);
+      box(brass, 5.065, 2.24, z, 0.03, 2.69, 0.029);
+    }
+    const profiles = [
+      [
+        [0, 0],
+        [0.038, 0.002],
+        [0.041, 0.009],
+        [0.041, 0.183],
+        [0.039, 0.193],
+        [0.016, 0.222],
+        [0.013, 0.248],
+        [0.013, 0.287],
+        [0.014, 0.294],
+        [0, 0.294],
+      ],
+      [
+        [0, 0],
+        [0.046, 0.005],
+        [0.046, 0.14],
+        [0.042, 0.155],
+        [0.015, 0.173],
+        [0.014, 0.221],
+        [0, 0.221],
+      ],
+    ];
+    const poses = [[], []],
+      labels = [],
+      caps = [];
+    for (let i = 0; i < 6; i++) {
+      const y = 1.02 + i * 0.428;
+      box(timber, 5.237, y, -0.81, 0.47, 0.047, 7.85, 0.006);
+      box(led, 5.27, y + 0.024, -0.81, 0.34, 0.009, 7.8);
+      box(line, 5.004, y - 0.019, -0.81, 0.012, 0.012, 7.79);
+      wire([5.019, y + 0.095, -4.71], [5.019, y + 0.095, 3.09], brass, 0.007);
+      for (let j = 0; j < 7; j++)
+        for (let k = 0; k < 9; k++) {
+          if (r() < 0.19) continue;
+          const z = -4.59 + j * 1.11 + k * 0.11,
+            x = 5.12 + r() * 0.19,
+            f = 0.82 + r() * 0.46,
+            a = r() < 0.26 ? 1 : 0,
+            col = (p) => new T.Color(p[Math.floor(r() * p.length)]);
+          poses[a].push([
+            x,
+            y + 0.03,
+            z,
+            1,
+            f,
+            1,
+            0,
+            0,
+            0,
+            col([
+              0xb57a1f, 0x552914, 0x4b711c, 0x9eccd5, 0xa56921, 0x182517,
+              0x183538, 0xa4ab77,
+            ]),
+          ]);
+          labels.push([
+            x,
+            y + 0.03 + 0.095 * f,
+            z,
+            a ? 0.047 : 0.042,
+            f * (0.06 + r() * 0.042),
+            a ? 0.047 : 0.042,
+            0,
+            0,
+            0,
+            col([0xffffda, 0xb97845, 0x312c28, 0xffeed9, 0xdee2d1, 0xae3423]),
+          ]);
+          caps.push([
+            x,
+            y + 0.03 + f * (a ? 0.22 : 0.29),
+            z,
+            0.015,
+            0.024,
+            0.015,
+            0,
+            0,
+            0,
+            col([0xc0923c, 0x24201f, 0x8b1417]),
+          ]);
+        }
+    }
+    profiles.forEach((p, i) =>
+      inst(
+        g,
+        new T.LatheGeometry(
+          p.map((v) => new T.Vector2(...v)),
+          14,
+        ),
+        new T.MeshStandardMaterial({
+          roughness: 0.11,
+          metalness: 0.24,
+          emissive: 0x271708,
+        }),
+        poses[i],
+      ),
+    );
+    const labelMap = canvasMap(256, 96, (c) => {
+      c.fillStyle = "white";
+      c.fillRect(0, 0, 256, 96);
+      c.fillStyle = "#35281e";
+      c.font = "bold 16px Georgia";
+      for (let i = 0; i < 2; i++) {
+        c.fillText("LONDON", i * 128 + 23, 39);
+        for (let y of [7, 11, 57, 64, 69, 86])
+          c.fillRect(i * 128 + 16, y, 90, 2);
+      }
+    });
+    inst(
+      g,
+      new T.CylinderGeometry(1, 1, 16, 1, true),
+      new T.MeshStandardMaterial({ map: labelMap }),
+      labels,
+    );
+    inst(g, new T.CylinderGeometry(1, 1, 10), brass, caps);
+    finish();
+  }
+  const badges = ["E1", "ALE", "IPA", "PALE", "PILS"].map(
+    (name, i) =>
+      new T.MeshStandardMaterial({
+        map: canvasMap(192, 192, (c) => {
+          c.fillStyle = ["#e9dbbe", "#714034", "#d1b778", "#133635", "#ded7bf"][
+            i
+          ];
+          c.fillRect(0, 0, 192, 192);
+          c.fillStyle = c.strokeStyle = i % 2 ? "#faeecd" : "#262822";
+          c.lineWidth = 4;
+          c.beginPath();
+          c.arc(96, 96, 83, 0, 2 * P);
+          c.stroke();
+          c.textAlign = "center";
+          c.font = "bold 42px Georgia";
+          c.fillText(name, 96, 112);
+          c.font = "18px Georgia";
+          c.fillText("LONDON", 96, 58);
+          c.fillText("✦", 96, 150);
+        }),
+      }),
+  );
+  for (let z of [-1.84, -0.5, 1.77]) {
+    wire([1.71, 1.53, z - 0.38], [1.71, 1.53, z + 0.38], brass, 0.039);
+    for (let a of [-1, 1])
+      turn(brass, 1.71, 1.14, z + a * 0.345, [
+        [0.066, 0],
+        [0.063, 0.021],
+        [0.043, 0.038],
+        [0.035, 0.38],
+        [0, 0.4],
+      ]);
+    for (let i = -2; i < 3; i++) {
+      let u = z + i * 0.146;
+      wire([1.63, 1.52, u], [1.84, 1.52, u], brass, 0.019);
+      wire([1.84, 1.52, u], [1.84, 1.44, u], iron, 0.009);
+      wire([1.78, 1.52, u], [1.8, 1.65, u], black, 0.016);
+      ball(brass, 1.624, 1.53, u, 0.012, 0.06, 0.06);
+      const badge = mesh(
+        g,
+        new T.CircleGeometry(0.051, 28),
+        badges[i + 2],
+        1.61,
+        1.53,
+        u,
+      );
+      badge.rotation.y = -P / 2;
+    }
+  }
+  const goblet = glassMat();
+  for (let z of [-1.3, 1.38]) {
+    box(timber, 2.04, 2.68, z, 0.69, 0.071, 2.18, 0.013);
+    for (let a of [-1, 1])
+      wire([2.04, 2.7, z + a], [2.04, 3.9, z + a], brass, 0.012);
+    for (let j = 0; j < 17; j++) {
+      let u = z + j * 0.122 - 1;
+      turn(
+        goblet,
+        2,
+        2.64,
+        u,
+        [
+          [0, 0],
+          [0.039, 0],
+          [0.004, -0.012],
+          [0.004, -0.096],
+          [0.043, -0.12],
+          [0.046, -0.15],
+          [0.032, -0.21],
+        ],
+        10,
+      );
+    }
+  }
+  const ceramic = std(0xece6d9, 0.22),
+    wine = std(0x1c2b19, 0.13),
+    pint = glassMat();
+  for (let z of [-2.35, -1.09, 0.37, 2.72]) {
+    box(timber, 1.675, 1.209, z, 0.266, 0.13, 0.373, 0.009);
+    for (let i = 0; i < 3; i++) {
+      const u = z + i * 0.111 - 0.111;
+      turn(i === 2 ? ceramic : wine, 1.722, 1.252, u, [
+        [0.043, 0],
+        [0.043, 0.136],
+        [0.015, 0.19],
+        [0.013, 0.265],
+        [0, 0.266],
+      ]);
+      turn(cream, 1.722, 1.314, u, [
+        [0.044, 0],
+        [0.044, 0.069],
+      ]);
+      turn(brass, 1.722, 1.5, u, [
+        [0.016, 0],
+        [0.016, 0.021],
+        [0, 0.021],
+      ]);
+      turn(pint, 1.422, 1.137, u, [
+        [0, 0],
+        [0.035, 0],
+        [0.039, 0.095],
+        [0.037, 0.095],
+        [0.035, 0.01],
+        [0, 0.01],
+      ]);
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    const [x, z] = path(7.57 + i * 0.156);
+    turn(pint, x, 1.143, z, [
+      [0, 0],
+      [0.034, 0],
+      [0.043, 0.152],
+      [0.04, 0.152],
+      [0.033, 0.006],
+      [0, 0.006],
+    ]);
+  }
+  box(timber, 4.18, 1.72, -1.64, 1.01, 3.45, 0.09);
+  panel(
+    printBoard(r, "ON TAP", [
+      "*LONDON PALE",
+      "Porter   /   Cider",
+      "*HOUSE LAGER",
+      "Ask for a taste",
+    ]),
+    4.18,
+    2.14,
+    -1.696,
+    0.91,
+    1.15,
+    P,
+  );
+  for (let x of [3.65, 4.71]) box(brass, x, 1.74, -1.64, 0.035, 3.45, 0.08);
+  for (let i = 0; i < 4; i++) {
+    const [x, z] = path(9.08 + i * 0.38, 1.67);
+    turn(brass, x, 1.14, z, [
+      [0.068, 0],
+      [0.06, 0.045],
+      [0.031, 0.062],
+      [0.026, 0.26],
+      [0.04, 0.28],
+      [0, 0.29],
+    ]);
+    wire([x, 1.39, z], [x, 1.65, z + 0.094], dark, 0.028);
+    ball(black, x, 1.655, z + 0.094, 0.036, 0.063, 0.036);
+    ball(brass, x, 1.35, z - 0.04, 0.073, 0.073, 0.024);
+    ball(cream, x, 1.35, z - 0.059, 0.056, 0.056, 0.015);
+  }
+  const board = printBoard(
+    r,
+    "THE CULPEPER",
+    [
+      "*DRAUGHT     /     KEG     /     CASK",
+      "Lager      •      Stout      •      Pale Ale",
+    ],
+    1050,
+    444,
+  );
+  panel(board, 1.39, 3.31, 0.24, 3.53, 0.81, -P / 2);
+  finish();
+}
+function glassMat() {
+  return new T.MeshStandardMaterial({
+    color: 0xe7f3ff,
+    transparent: true,
+    opacity: 0.28,
+    roughness: 0.08,
+    depthWrite: false,
+    side: T.DoubleSide,
+  });
+}
+
+function dining(g, t) {
+  const {
+    box,
+    wire,
+    turn,
+    ball,
+    r,
+    timber,
+    dark,
+    oak,
+    cream,
+    black,
+    brass,
+    finish,
+  } = make(g, t, 442);
+  const glass = glassMat(),
+    ale = std(0xe78d23, 0.18),
+    foam = std(0xffecc1),
+    wine = std(0x5e1223, 0.21),
+    leaf = std(0x425125),
+    flame = glow(0xffba51, 12),
+    wax = glow(0xffb95b, 1.28);
+  ale.emissive.setHex(0x421801);
+  const worn = t(4, 0xffe4c9, 0.76, 0.56);
+  function chair(x, z, a) {
+    const post = (u, v, b, h) =>
+      wire(
+        [x + u * C(a) + v * S(a), b, z + v * C(a) - u * S(a)],
+        [x + u * 0.9 * C(a) + v * S(a), h, z + v * C(a) - u * 0.9 * S(a)],
+        dark,
+        0.023,
+      );
+    for (const u of [-0.193, 0.193])
+      for (const v of [-0.19, 0.19]) post(u, v, 0, v > 0 ? 0.919 : 0.45);
+    box(timber, x, 0.452, z, 0.453, 0.055, 0.44, 0.023, a);
+    for (let i = -3; i < 4; i++) post(i * 0.047, 0.19, 0.46, 0.87);
+    for (let y of [0.87, 0.61, 0.187])
+      box(
+        timber,
+        x + 0.19 * S(a),
+        y,
+        z + 0.19 * C(a),
+        0.426,
+        y > 0.8 ? 0.094 : 0.034,
+        0.042,
+        0.01,
+        a,
+      );
+  }
+  function glassware(x, z, y) {
+    const k = r();
+    if (k < 0.5) {
+      turn(glass, x, y, z, [
+        [0, 0],
+        [0.033, 0],
+        [0.036, 0.05],
+        [0.044, 0.142],
+        [0.042, 0.157],
+        [0.04, 0.157],
+        [0.04, 0.145],
+      ]);
+      let h = 0.033 + r() * 0.106;
+      turn(ale, x, y, z, [
+        [0, 0.006],
+        [0.03, 0.006],
+        [0.031 + h * 0.067, h],
+        [0, h],
+      ]);
+      turn(foam, x, y + h, z, [
+        [0.03 + h * 0.067, 0],
+        [0.031 + h * 0.067, 0.007],
+        [0, 0.008],
+      ]);
+    } else if (k < 0.84) {
+      turn(glass, x, y, z, [
+        [0, 0],
+        [0.035, 0.003],
+        [0.004, 0.009],
+        [0.003, 0.087],
+        [0.042, 0.115],
+        [0.044, 0.139],
+        [0.033, 0.194],
+      ]);
+      turn(wine, x, y, z, [
+        [0, 0.088],
+        [0.04, 0.116],
+        [0.041, 0.13],
+        [0, 0.13],
+      ]);
+    } else
+      turn(glass, x, y, z, [
+        [0, 0],
+        [0.037, 0.001],
+        [0.041, 0.098],
+        [0.039, 0.098],
+        [0.036, 0.01],
+        [0, 0.01],
+      ]);
+  }
+  for (const [x, z, n] of [
+    [commonX, -0.43, 10],
+    [8.32, -6.94, 3],
+    [-2.11, 6.62, 3],
+    [-1.89, -7.44, 2],
+  ]) {
+    const len = n * 0.784;
+    for (let i = -2; i <= 2; i++)
+      box(worn, x + i * 0.225, 0.752, z, 0.223, 0.066, len, 0.005);
+    for (let sign of [-1, 1]) {
+      box(dark, x + 0.465 * sign, 0.665, z, 0.064, 0.14, len - 0.15);
+      for (let j of [-1, 1])
+        box(
+          timber,
+          x + 0.457 * sign,
+          0.36,
+          z + j * (len / 2 - 0.16),
+          0.086,
+          0.719,
+          0.094,
+          0.007,
+        );
+      for (let i = 0; i < n; i++) {
+        const u = z + (i + 0.5 - n / 2) * 0.784 + (r() - 0.5) * 0.015,
+          v = x + (0.307 + r() * 0.042 - 0.021) * sign;
+        chair(
+          x + sign * (0.934 + r() * 0.017),
+          u,
+          (sign * P) / 2 + r() * 0.15 - 0.075,
+        );
+        if (sign < 0 && i % 3 === 0 && n === 10) {
+        } else if (r() < 0.49) {
+          turn(
+            cream,
+            v,
+            0.787,
+            u,
+            [
+              [0.041, 0],
+              [0.091, 0.003],
+              [0.135, 0.021],
+              [0.132, 0.025],
+              [0.091, 0.011],
+              [0, 0.01],
+            ],
+            26,
+          );
+          for (let a of [-1, 1])
+            box(
+              brass,
+              v,
+              0.794,
+              u + 0.166 * a,
+              0.214,
+              0.009,
+              0.017,
+              0.004,
+              r() * 0.17,
+            );
+        } else if (r() < 0.57)
+          box(cream, v, 0.788, u, 0.22, 0.005, 0.31, 0, r() * 0.54);
+        glassware(x + sign * (0.16 + r() * 0.17), u + 0.291, 0.787);
+        if (r() < 0.64) glassware(x + sign * 0.198, u - 0.268, 0.787);
+        if (sign === 1) {
+          turn(wax, x, 0.786, u, [
+            [0.044, 0],
+            [0.042, 0.082],
+            [0, 0.082],
+          ]);
+          ball(flame, x, 0.883, u, 0.008, 0.024, 0.008);
+          if (i % 3 === 0) {
+            turn(timber, x, 0.79, u + 0.252, [
+              [0.043, 0],
+              [0.058, 0.105],
+              [0.028, 0.169],
+              [0.029, 0.189],
+            ]);
+            for (let j = 0; j < 10; j++) {
+              let a = x + r() * 0.23 - 0.115,
+                b = 1.08 + r() * 0.21,
+                c = u + 0.252 + r() * 0.27 - 0.135;
+              wire([x, 0.94, u + 0.252], [a, b, c], leaf, 0.002);
+              ball(leaf, a, b, c, 0.017, 0.036, 0.015);
+            }
+          }
+        }
+      }
+    }
+  }
+  for (let z = -7; z < 7; z += 0.7) if (r() < 0.54) glassware(-5.31, z, 1.012);
+  for (let z of [-6.48, -2.83, 0.13, 3.96, 6.58]) {
+    turn(timber, -5.293, 1.013, z, [
+      [0.076, 0],
+      [0.102, 0.165],
+      [0.108, 0.187],
+      [0, 0.187],
+    ]);
+    for (let i = 0; i < 38; i++) {
+      let x = -5.29 + r() * 0.31 - 0.155,
+        u = z + r() * 0.39 - 0.195,
+        y = 1.25 + r() * 0.431;
+      wire([-5.29, 1.13, z], [x, y, u], leaf, 0.003);
+      ball(leaf, x, y, u, 0.027, 0.081, 0.022);
+    }
+  }
+  const ink = canvasMap(384, 512, (c, w, h) => {
+    c.fillStyle = "#eddfc6";
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#2c342f";
+    c.textAlign = "center";
+    c.font = "bold 29px Georgia";
+    c.fillText("THE CULPEPER", 192, 61);
+    c.font = "italic 18px Georgia";
+    c.fillText("Spitalfields    /    Winter", 192, 93);
+    for (let y = 125; y < 476; y += 23) {
+      c.fillRect(34, y, 144 + r() * 125, 3);
+      c.fillRect(321, y, 22, 4);
+    }
+  });
+  const menu = new T.MeshStandardMaterial({ map: ink, roughness: 0.79 });
+  for (let i of [0, 3, 6, 9]) {
+    const o = mesh(
+      g,
+      new T.PlaneGeometry(0.212, 0.286),
+      menu,
+      -2.49,
+      0.794,
+      -3.959 + i * 0.784,
+    );
+    o.rotation.order = "YXZ";
+    o.rotation.x = -P / 2;
+    o.rotation.y = P / 2 + (r() - 0.5) * 0.45;
+  }
+
+  finish();
+}
+function lights(g, t) {
+  const { wire, ball, box, turn, brass, iron, r, finish } = make(g, t, 386);
+  const light = glow(0xffda9d, 6),
+    paper = glow(0xffd89e, 2.8);
+  paper.side = T.DoubleSide;
+  for (const [x, z] of lamps) {
+    wire([x, 3.95, z], [x, 2.49, z], iron, 0.011);
+    turn(brass, x, 2.51, z, [
+      [0.053, 0],
+      [0.055, 0.107],
+      [0.029, 0.122],
+      [0.021, 0.289],
+    ]);
+    if (x === 0.75 || x === 1.97 || x === 4.18 || x === 6.44 || x === 7.46) {
+      turn(
+        paper,
+        x,
+        2.287,
+        z,
+        [
+          [0.257, 0],
+          [0.251, 0.042],
+          [0.218, 0.122],
+          [0.142, 0.19],
+          [0.058, 0.224],
+        ],
+        40,
+      );
+      turn(
+        brass,
+        x,
+        2.28,
+        z,
+        [
+          [0.26, 0],
+          [0.26, 0.016],
+          [0.254, 0.019],
+        ],
+        40,
+      );
+      ball(light, x, 2.325, z, 0.061);
+    } else {
+      for (let i = 0; i < 9; i++) {
+        let a = (i * P * 2) / 9,
+          u = x + 0.54 * C(a),
+          v = z + 0.54 * S(a),
+          y = 2.36 + 0.119 * (i % 3);
+        wire([x, 2.538, z], [u, y, v], brass, 0.013);
+        wire([u, y, v], [u, y + 0.079, v], brass, 0.025);
+        ball(light, u, y + 0.121, v, 0.045, 0.066, 0.045);
+      }
+    }
+  }
+  const bulbs = [];
+  for (let j = 0; j < 3; j++) {
+    let last;
+    for (let i = 0; i <= 426; i++) {
+      const [x, z] = path((length * i) / 426, 1.21 + j * 0.055 + r() * 0.035);
+      const y =
+        2.97 -
+        0.094 * Math.abs(S(i * 0.074)) +
+        0.034 * S(i * 0.51 + j) +
+        r() * 0.04;
+      if (last) wire(last, [x, y, z], iron, 0.003);
+      last = [x, y, z];
+      if (r() < 0.7) bulbs.push([x, y, z, 0.013, 0.016, 0.013]);
+    }
+  }
+  inst(g, new T.SphereGeometry(1, 6, 5), glow(0xffedbf, 12), bulbs);
+  finish();
+}
+function greens(g, t, tree) {
+  const { wire, r, brass, timber, finish } = make(g, t, 351);
+  const branches = [],
+    bulbs = [],
+    fruit = [];
+  function pine(x, y, z, w, h) {
+    wire([x, y, z], [x, y + h, z], timber, 0.044);
+    for (let i = 0; i < 32; i++) {
+      const f = i / 32;
+      for (let j = 0; j < 12; j++) {
+        let a = i * 2.4 + j * 0.524 + r() * 0.26,
+          d = w * (1 - 0.87 * f) * (0.7 + r() * 0.38),
+          v = y + h * f;
+        for (let k = 0; k < 6; k++) {
+          let l = (d * (k + 0.72)) / 6;
+          branches.push([
+            x + S(a) * l,
+            v + 0.14 * r(),
+            z + C(a) * l,
+            0.27 + d * 0.35,
+            0.19 + d * 0.23,
+            1,
+            r() * 2,
+            a - P / 2,
+            r() * 0.6 - 0.15,
+          ]);
+        }
+        if (r() < 0.58)
+          bulbs.push([x + S(a) * d, v, z + C(a) * d, 0.015, 0.018, 0.015]);
+        else if (r() < 0.31)
+          fruit.push([x + S(a) * d, v, z + C(a) * d, 0.046, 0.046, 0.046]);
+      }
+    }
+  }
+  if (tree) pine(0, 0.19, 0, 1.03, 3.49);
+  else
+    for (let i = -7; i <= 7; i += 2) {
+      for (let j = 0; j < 31; j++)
+        branches.push([
+          -5.32 + r() * 0.2,
+          3.26 - r() ** 2 * 0.69,
+          i + r() * 1.68 - 0.84,
+          0.49,
+          0.26,
+          1,
+          r(),
+          1.57,
+          r() * 3,
+        ]);
+    }
+  inst(
+    g,
+    new T.PlaneGeometry(),
+    new T.MeshStandardMaterial({
+      map: pineTip(54),
+      side: T.DoubleSide,
+      alphaTest: 0.44,
+      roughness: 0.73,
+      color: 0x7c9850,
+    }),
+    branches,
+  );
+  if (bulbs.length) {
+    inst(g, new T.SphereGeometry(1, 8, 6), glow(0xffde9d, 8), bulbs);
+    inst(g, new T.SphereGeometry(1, 12, 9), brass, fruit);
+  }
+  finish();
+}
+
+let street;
+async function night(g, pack) {
+  if (!street) {
+    const data = new HDRLoader().parse(
+      Uint8Array.fromBase64(await pack("tapstreet")).buffer,
+    );
+    street = new T.DataTexture(
+      data.data,
+      data.width,
+      data.height,
+      T.RGBAFormat,
+      data.type,
+    );
+    street.colorSpace = data.colorSpace;
+    street.flipY = true;
+    street.generateMipmaps = true;
+    street.minFilter = T.LinearMipmapLinearFilter;
+    street.magFilter = T.LinearFilter;
+    street.needsUpdate = true;
+  }
+  const sky = mesh(
+    g,
+    new T.SphereGeometry(34, 96, 48),
+    new T.MeshBasicMaterial({
+      map: street,
+      side: T.BackSide,
+      fog: false,
+      color: new T.Color(0.16, 0.21, 0.33),
+    }),
+    0,
+    1.54,
+    0,
+  );
+  sky.scale.x = -1;
+  sky.rotation.y = 0.61;
+  sky.noShadow = true;
+}
+export async function makePub(kind, pack) {
+  const g = new T.Group(),
+    t = await finishes(pack);
+  if (kind === "taproom") await night(g, pack);
+  if (kind === "tappeople") await crowd(g, pack);
+  else
+    ({
+      taproom: room,
+      tapbar: bar,
+      taptables: dining,
+      taplights: lights,
+      taptree: greens,
+      tapfoliage: greens,
+    })[kind](g, t, kind === "taptree");
+  return g;
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meridian Studio • Three Worlds</title><link rel="stylesheet" href="studio.css"></head>
+<body>
+<header>
+<svg width="36" height="32" viewBox="0 0 36 32"><path fill="#88f0d1" d="M0 28 13 4h6L6 28zm10 0L23 4h2l11 24h-7l-6-14-7 14z"/></svg>
+<a href="index.html" style="color:#86efd1;text-decoration:none">‹ Worlds</a><strong>Meridian</strong><span class="badge">STUDIO</span><b></b>
+<button id="open" title="Open project  Ctrl O">@FolderOpen</button><button id="save" title="Save project file  Ctrl S">@Save</button><input type="file" hidden id="file" accept=".json">
+<input id="name" aria-label="Project name" maxlength="48"><span id="saved"></span>
+<div class="grow"></div>
+<button id="undo" title="Undo  Ctrl Z">@Undo2</button><button id="redo" title="Redo  Ctrl Y">@Redo2</button><b></b>
+<button id="help" title="Shortcuts and help">@CircleHelp</button><button class="primary" id="export">@ArrowUpFromLine Export @ChevronDown</button>
+</header>
+<aside><h3>@Layers Scenes <small>03</small></h3><div id="scenes"></div>
+<h3>@ListTree Outliner<div class="grow"></div><button id="add" title="Add to scene">@Plus</button></h3>
+<label class="search">@Search<input placeholder="Find object" id="search" aria-label="Find object"></label>
+<div id="tree"></div></aside>
+<main>
+<nav><div id="tools"></div><b></b><span id="hint"></span><div class="grow"></div><button id="guides" title="Composition guides  G">@Grid3x3</button><button id="expand" title="Focus viewport  F">@Maximize</button></nav>
+<section><div id="stage"><div id="frames"></div><div id="grid" hidden></div><div id="pivot" hidden><i data-axis="x"></i><i data-axis="y"></i><i data-axis="z"></i></div><div id="loading">Starting renderer…</div></div>
+<div id="label">@Video <span></span></div><div id="size"></div>
+</section>
+<nav class="transport"><output></output><div class="controls"><button id="prev" title="Shot start or previous shot">@SkipBack</button><button id="back" title="Previous frame  ←">@StepBack</button><button id="play" title="Play / pause  Space">@Play</button><button id="next" title="Next frame  →">@StepForward</button><button id="skip" title="Next shot">@SkipForward</button></div><div class="grow"></div><button id="loop" title="Loop current scene">@Repeat</button></nav>
+</main>
+<article><h3>@SlidersHorizontal Inspector<div class="grow"></div><button id="reset" title="Reset selected properties and keys">@RotateCcw</button></h3><div id="ins"></div></article>
+<footer><nav>@Clapperboard <strong>Sequence</strong><b></b><span>Three scenes</span><div class="grow"></div><button id="prevKey" title="Previous keyframe">@ChevronLeft</button>@Diamond<button id="nextKey" title="Next keyframe">@ChevronRight</button><b></b><span class="mono">00:00:55:00</span></nav>
+<div class="tracks"><div class="lanes"><div>TIME / 30 FPS</div><div>@Film Picture</div><div>@Spline Animation</div></div><div id="timeline"><div id="ruler"></div><div id="clips"></div><div id="keys"></div><div id="head"></div></div></div></footer>
+<div id="toast" hidden></div><dialog><h3><span></span><div class="grow"></div><button id="close">@X</button></h3><div id="content"></div></dialog>
+<script src="icons.js"></script><script src="sources/schema.js"></script><script src="studio.js"></script><script src="webm-muxer.js"></script><script src="render.js"></script></body></html>
+
