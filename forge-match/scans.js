@@ -471,12 +471,12 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
       male = [
         4, 5, 7, 10, 11, 14, 15, 17, 19, 22, 23, 26, 27, 30, 31, 34, 36, 37, 40,
         41, 43, 46, 47, 50, 52, 53, 56, 58,
-      ].includes(i)||i>=59&&[0,3,5,6].includes(i%8)&&i!==70&&i!==72;
+      ].includes(i)||i>=59&&[0,3,5,6].includes(i%8)&&i!==70&&i!==72&&i!==112;
     const g = clone(source),
       root = new T.Group(),
       scale = (male ? 0.00996 : 0.00942) + 0.00033 * sin(i * 28);
     const mat = body.material.clone();if(male)mat.color.setRGB(.85,.79,.76);
-    mat.map = maps[i % maps.length];
+    mat.map = maps[i % maps.length];if(i===112)mat.color.setRGB(.83,.81,.8);
     mat.map.colorSpace = T.SRGBColorSpace;
     mat.roughness = 0.68;
     g.traverse((o) => {
@@ -509,17 +509,17 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
       const bone=g.getObjectByName("Head"),mount=new T.Group();
       mount.quaternion.copy(bone.getWorldQuaternion(Q()).invert());
       mount.position.copy(bone.worldToLocal(V(.2,169,6.4)));
-      hair(mount,i,true);bone.add(mount);
+      hair(mount,i===82?85:i===112?116:i,true);bone.add(mount);
     }
     const spine = g.getObjectByName("Spine2");
-    if (male||i%4===0||[63,82,102].includes(i)) {
+    if (male||(i%4===0&&i!==112)||[63,82,102].includes(i)) {
       const cloth = new T.MeshStandardMaterial({
         roughness: 0.94,
         color: [
           0x263039, 0x723831, 0x29413d, 0x242329, 0x465260, 0x433735, 0x253941,
         ][i % 7],
       });
-      if([60,63,77,82,88,102].includes(i))cloth.color.setHex(0x9b2023);if([66,71,78,92].includes(i))cloth.color.setHex(0xc5a889);if(i%3!==0)fabric(cloth,i);const jumper = new T.Mesh(
+      if(i===82)cloth.color.setHex(0x1f1b23);if([60,63,77,88,102].includes(i))cloth.color.setHex(0x9b2023);if([66,71,78,92].includes(i))cloth.color.setHex(0xc5a889);if(i%3!==0)fabric(cloth,i);const jumper = new T.Mesh(
         new T.LatheGeometry(
           [
             [0, -35],
@@ -717,3 +717,4 @@ function sleeve(g, material) {
     }
   }
 }
+

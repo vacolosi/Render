@@ -1248,7 +1248,7 @@ function dining(g, t) {
         [0, 0.01],
       ]);
   }
-  chair(-2.66,7.47,.18);
+  chair(-2.66,7.47,.41);chair(-2.91,6.41,3.31);
   for (const [x, z, n] of [
     [commonX, .746, 13],
     [8.32, -6.15, 2],
@@ -1583,6 +1583,7 @@ export async function makePub(kind, pack) {
     })[kind](g, t, kind === "taptree");
   return g;
 }
+
 
 
 
