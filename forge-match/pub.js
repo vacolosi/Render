@@ -1,3 +1,4 @@
+import {garden} from "./garden.js";
 import {walk} from "./walk.js";import {corner} from "./corner.js";
 import {streetScene,consoleTable} from "./street.js";
 import { counter, path, length } from "./horseshoe.js";
@@ -423,7 +424,7 @@ function room(g, t) {
       );
     }
     seg(trim, 0, 1.99, L, 0.034, 0.05);
-    seg(oak, 0, 0.978, L, 0.066, 0.42, along ? 0.23 : 0.21);
+    seg(oak, 0, 0.978, L, 0.066, 0.42, along ? (x < 0 ? .23 : -.23) : .21);
   };
   const reflected = reflector({ bounces: false, resolutionScale: 0.4 });
   const glazing = new T.MeshBasicNodeMaterial({
@@ -1342,21 +1343,6 @@ function dining(g, t) {
     }
   }
   for (let z = -7; z < 7; z += 0.7) if (r() < 0.54) glassware(-5.31, z, 1.012);
-  for (let z of [-6.48, -2.83, 0.13, 3.96, 6.58]) {
-    turn(timber, -5.293, 1.013, z, [
-      [0.076, 0],
-      [0.102, 0.165],
-      [0.108, 0.187],
-      [0, 0.187],
-    ]);
-    for (let i = 0; i < 38; i++) {
-      let x = -5.29 + r() * 0.31 - 0.155,
-        u = z + r() * 0.39 - 0.195,
-        y = 1.25 + r() * 0.431;
-      wire([-5.29, 1.13, z], [x, y, u], leaf, 0.003);
-      ball(leaf, x, y, u, 0.027, 0.081, 0.022);
-    }
-  }
   const ink = canvasMap(384, 512, (c, w, h) => {
     c.fillStyle = "#eddfc6";
     c.fillRect(0, 0, w, h);
@@ -1462,6 +1448,7 @@ function lights(g, t) {
   finish();
 }
 function greens(g, t, tree) {
+  if (!tree) return garden(g, make(g, t, 351));
   const { wire, r, brass, timber, finish } = make(g, t, 351);
   const branches = [],
     bulbs = [],
@@ -1495,22 +1482,7 @@ function greens(g, t, tree) {
       }
     }
   }
-  if (tree) pine(0, 0.19, 0, 1.03, 3.49);
-  else
-    for (let i = -7; i <= 7; i += 2) {
-      for (let j = 0; j < 31; j++)
-        branches.push([
-          -5.32 + r() * 0.2,
-          3.26 - r() ** 2 * 0.69,
-          i + r() * 1.68 - 0.84,
-          0.49,
-          0.26,
-          1,
-          r(),
-          1.57,
-          r() * 3,
-        ]);
-    }
+  pine(0, 0.19, 0, 1.03, 3.49);
   inst(
     g,
     new T.PlaneGeometry(),
@@ -1583,8 +1555,3 @@ export async function makePub(kind, pack) {
     })[kind](g, t, kind === "taptree");
   return g;
 }
-
-
-
-
-
