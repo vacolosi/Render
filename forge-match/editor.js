@@ -1,3 +1,4 @@
+import { sweep } from "./sweep.js";
 import { pub } from "./pub.js";
 import {
   shots,
@@ -1398,6 +1399,8 @@ async function init() {
   } catch (e) {
     console.warn(e);
   }
+  if (!d && location.pathname.endsWith("/Culpeper-Sweep.html"))
+    d = sweep(template("culpeper"));
   d ??= template(
     location.pathname.endsWith("/Culpeper.html") ||
       location.pathname.endsWith("/Culpeper-Match.html") ||
@@ -1427,5 +1430,3 @@ init().catch((e) => {
   console.error(e);
   $("loading").textContent = e.message;
 });
-
-

@@ -1,5 +1,9 @@
 # Meridian Studio source
 
+## Evening Sweep
+
+Open **Culpeper-Sweep.html** for a separate 24-second widescreen route from the stairs around the bar and down the communal table. Its autosave is independent of the phone-matched walk. Import **Culpeper-Sweep.world.json** to restore the saved camera. Use 1920 × 1080, 16 ∶ 9, 30 fps and two shutter samples for the matching video export. The local MP4 uses pub ambience from the original recording.
+
 ## The Culpeper walkthrough
 
 The latest scene is **Culpeper-Match.html**. Open it with the local library and play from the first key. To reset the scene, import Culpeper-Match.world.json. The 40.84 second walk starts facing the panelled wall.
@@ -112,6 +116,3 @@ The interactive adaptations use grouped geometry. The station and apartment shel
 The compiled app is ready to run. For source changes use Node, npm install and npm run build from this directory. Keep the original Animation sources alongside Meridian Studio. The build adapts those sources and uses the prepackaged library for additional models. Preserve the library directory when rebuilding. Run node forge/build.mjs ui to rebuild only the interface and renderer. npm test launches Chrome against the editor in a temporary profile. npm run test:sequence checks the original editor. Tests write previews to the working directory.
 
 The forge directory contains the builder, scene templates, renderer, geometry selection, project I/O, export and tests. See the bundled Three.js, Lucide and webm-muxer licenses, [temple asset credits](Temple%20credits.md) and [space imagery credits](Space%20credits.html). The included furniture models and surface maps come from the original project's Poly Haven assets.
-
-
-

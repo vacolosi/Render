@@ -26,3 +26,32 @@ for(const [sec,expected] of [[0,227],[2,166],[4,114],[8,12],[21,92],[24,34],[26,
 assert(max<8)
 console.log('Duration',duration,'Maximum angular step before handheld movement',max.toFixed(2))
 
+
+// The widescreen route uses its own keys and has no handheld offsets.
+const sweepScene = JSON.parse(readFileSync(new URL('../Culpeper-Sweep.world.json',import.meta.url)))
+assert.equal(sweepScene.duration, 24)
+assert.equal(sweepScene.path.length, 97)
+assert.deepEqual(sweepScene.view, sweepScene.path[0])
+assert.equal(sweepScene.tour, true)
+assert.equal(sweepScene.ease, false)
+const track = field => new CatmullRomCurve3(sweepScene.path.map(k=>new Vector3(...k[field])))
+const dolly = track('eye'), target = track('aim')
+let previous, previousAim, maxStep = 0, maxRotation = 0
+for (let n=0; n<720; n++) {
+  const t=n/719
+  const point=dolly.getPoint(t)
+  const direction=target.getPoint(t).sub(point)
+  assert(direction.length()>3.9)
+  if(previous) {
+    maxStep=Math.max(maxStep, point.distanceTo(previous))
+    maxRotation=Math.max(maxRotation, direction.angleTo(previousAim)*180/Math.PI)
+  }
+  if(point.x < -1.55 && point.z > -4.1) {
+    assert(Math.abs(point.x+2.12)<.36)
+    assert(point.y>1.4 && point.y<2.1)
+  }
+  previous=point
+  previousAim=direction
+}
+console.log('Sweep maximum frame step', maxStep.toFixed(3),'m',maxRotation.toFixed(3),'degrees')
+assert(maxStep < .05 && maxRotation < .6)

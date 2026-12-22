@@ -5,7 +5,9 @@ import { alpine, climate } from "./alpine.js";
 import { base, props, shapes, decode } from "./worlds.js";
 const db = new Promise((resolve, reject) => {
   const req = indexedDB.open(
-    location.pathname.endsWith("/Culpeper-Match.html")
+    location.pathname.endsWith("/Culpeper-Sweep.html")
+      ? "meridian.culpeper.sweep"
+      : location.pathname.endsWith("/Culpeper-Match.html")
       ? "meridian.culpeper.match"
       : location.pathname.endsWith("/Culpeper-Scan.html")
         ? "meridian.culpeper.scan"
@@ -176,5 +178,3 @@ export function validate(d) {
   check(Number.isFinite(d.duration) && d.duration >= 1 && d.duration <= 180);
   return d;
 }
-
-
