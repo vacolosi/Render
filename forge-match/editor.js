@@ -440,7 +440,8 @@ function inspector() {
             "Aperture",
             prop("film.enabled", "Film pass", d.film.enabled) +
               prop("film.contact", "Contact AO", d.film.contact, 0, 1) +
-              prop("film.bounce", "Light bounce", d.film.bounce, 0, 2) +
+              (d.nodes.some(n=>n.kind==="taproom") ? prop("film.indirect","Pub indirect",d.film.indirect ?? 1.5,0,3) : "") +
+              prop("film.bounce", "Screen bounce", d.film.bounce, 0, 2) +
               prop("film.glow", "Halation", d.film.glow, 0, 0.7) +
               prop("film.warmth", "Warmth", d.film.warmth, -1, 1) +
               prop("film.vignette", "Vignette", d.film.vignette, 0, 0.8) +
@@ -1266,7 +1267,11 @@ function bind() {
     syncFields();
     api.draw();
   });
-  api.gizmo.addEventListener("mouseUp", save);
+  api.gizmo.addEventListener("mouseUp", () => {
+    const n = selected();
+    if (n) api.apply(n);
+    save();
+  });
 }
 function landscape() {
   const cfg = d.layout || layout;

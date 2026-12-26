@@ -5,6 +5,7 @@ import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
 export const lensDefaults = {
   enabled: true,
+  indirect: 1.5,
   bounce: 0.56,
   contact: 0.66,
   glow: 0.17,

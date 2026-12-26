@@ -55,3 +55,20 @@ for (let n=0; n<720; n++) {
 }
 console.log('Sweep maximum frame step', maxStep.toFixed(3),'m',maxRotation.toFixed(3),'degrees')
 assert(maxStep < .05 && maxRotation < .6)
+
+// A sealed, unlit room must stay black. Later bounces should add decreasing energy.
+const { bakePub } = await import('./pub-bake.js')
+const dark = bakePub([], 1)
+const lit = bakePub(sweepScene.nodes)
+assert.equal(lit.stats.passes, 4)
+assert(lit.stats.probes > 70000)
+assert(lit.stats.energies.every((e,i,a)=>e>0 && (!i || e<a[i-1])))
+let valid=0, litSamples=0
+for (let i=0; i<lit.data.length; i+=4) {
+  assert.equal(dark.data[i] | dark.data[i+1] | dark.data[i+2], 0)
+  if(lit.data[i+3]) valid++
+  if(lit.data[i+1]) litSamples++
+}
+assert.equal(valid, 6*lit.stats.probes)
+assert(litSamples > valid*.7)
+console.log('Culpeper diffuse lighting',lit.stats)

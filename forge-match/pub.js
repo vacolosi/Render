@@ -1,3 +1,4 @@
+import { diningTables } from "./pub-bake.js";
 import {garden} from "./garden.js";
 import {walk} from "./walk.js";import {corner} from "./corner.js";
 import {streetScene,consoleTable} from "./street.js";
@@ -28,7 +29,7 @@ export const pub = {
   tapfoliage: "Window garden",
   tappeople: "Evening crowd",
 };
-const commonX = -2.12;
+
 const lampLocations = [
   [0.75, 2.45],
   [0.75, -0.72],
@@ -285,6 +286,8 @@ function room(g, t) {
     depthWrite: false,
   });
   box(dark, 2.93, -0.095, 0, 17.3, 0.12, 17.3);
+  // Keep the four corners level under the inset tiles.
+  floor.displacementMap = null;
   const boards = new T.PlaneGeometry(17.19, 17.21);
   const coords = boards.attributes.uv;
   for (let j = 0; j < 4; j++)
@@ -434,6 +437,7 @@ function room(g, t) {
   glazing.colorNode = reflected.rgb.mul(0.76);
   glazing.opacityNode = float(0.25);
   const image = panel(glazing, -5.52, 2.1, 0.08, 16.84, 2.51, P / 2);
+  image.pubReflection = reflected.reflector;
   image.add(reflected.target);
   glazing.addEventListener("dispose", () => reflected.dispose());
   // Pressed steel window stools. A rolled lip around the seat and paired
@@ -739,6 +743,7 @@ function bar(g, t) {
         m = new T.MeshBasicNodeMaterial();
       m.colorNode = mirror.rgb.mul(0.6);
       const o = panel(m, 5.496, 2.29, -0.8, 7.78, 2.65, -P / 2);
+      o.pubReflection = mirror.reflector;
       o.add(mirror.target);
       m.addEventListener("dispose", () => mirror.dispose());
     } else box(dark, 5.49, 2.3, -0.8, 0.02, 2.63, 7.78);
@@ -1250,15 +1255,7 @@ function dining(g, t) {
       ]);
   }
   chair(-2.66,7.47,.41);chair(-2.91,6.41,3.31);
-  for (const [x, z, n] of [
-    [commonX, .746, 13],
-    [8.32, -6.15, 2],
-    [8.84, -2.07, 3],
-    [8.84, 1.26, 3],
-    [8.84, 4.68, 3],
-    [3.75, -7.22, 2],
-    [-1.89, -7.44, 2],
-  ]) {
+  for (const [x, z, n] of diningTables) {
     const len = n * 0.784;
     for (let i = -2; i <= 2; i++)
       box(worn, x + i * 0.225, 0.752, z, 0.223, 0.066, len, 0.005);

@@ -1,3 +1,4 @@
+import {pubLighting} from "./indirect.js";
 import {residual} from "./handheld.js";import { film } from "./film.js";
 import { weatherSystem, skies, season } from "./alpine.js";
 import { pagesFor } from "./stream.js";
@@ -8,6 +9,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { V, key, create, maps } from "./worlds.js";
 const rad = Math.PI / 180;
 export async function engine(host) {
+  const indirect = pubLighting();
+  let refresh;
   const renderer = new T.WebGPURenderer({
     antialias: true,
     preserveDrawingBuffer: true,
@@ -119,7 +122,20 @@ export async function engine(host) {
   orbit.addEventListener("change", draw);
   gizmo.addEventListener("change", draw);
   gizmo.addEventListener("dragging-changed", (e) => (orbit.enabled = !e.value));
+  // Resize all mirrors before the first pass can bind a sibling's old texture.
+  let lastWidth, lastHeight;
   function paintFrame() {
+    if (lastWidth !== canvas.width || lastHeight !== canvas.height) {
+      lastWidth = canvas.width;
+      lastHeight = canvas.height;
+      scene.traverse(({pubReflection: mirror}) => {
+        if (!mirror) return;
+        const scale = mirror.resolutionScale;
+        for (const target of mirror.renderTargets.values())
+          target.setSize(Math.round(lastWidth * scale), Math.round(lastHeight * scale));
+      });
+    }
+    if(current) indirect.update(current);
     for (const o of roots.values())
       o.children[0]?.userData.pubTick?.(elapsed, camera);
     camera.updateMatrixWorld();
@@ -229,7 +245,11 @@ export async function engine(host) {
     if (active === id) select("");
     draw();
   }
-  function apply(n) {
+  function apply(n, syncing=false) {
+    if (!syncing && (n.light || n.kind.startsWith("tap"))) {
+      clearTimeout(refresh);
+      refresh=setTimeout(()=>{ indirect.prepare(current); draw(); },300);
+    }
     const o = roots.get(n.id);
     if (!o) return;
     o.position.fromArray(n.p);
@@ -298,6 +318,8 @@ export async function engine(host) {
   }
   async function sync(d) {
     current = d;
+    clearTimeout(refresh);
+    indirect.prepare(d);
     light(d.env);
     const batch = { layout: d.layout },
       signature = JSON.stringify(d.layout);
@@ -324,6 +346,7 @@ export async function engine(host) {
               !c.material.isMeshBasicMaterial &&
               !c.material.transparent &&
               (!c.isInstancedMesh || !!c.casts);
+            if (n.kind.startsWith("tap")) c.material = indirect.shade(c.material);
             c.userData.original = c.material;
           }
           if (c.isLight) o.userData.light = c;
@@ -340,7 +363,7 @@ export async function engine(host) {
         roots.set(n.id, o);
         scene.add(o);
       }
-      apply(n);
+      apply(n,true);
       await roots.get(n.id).userData.pending;
     }
     select(active);
