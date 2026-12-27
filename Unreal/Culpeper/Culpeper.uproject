@@ -1,0 +1,13 @@
+{
+ "FileVersion": 3,
+ "EngineAssociation": "",
+ "Category": "ArchViz",
+ "Description": "The Culpeper - Meridian camera match",
+ "Plugins": [
+  {"Name":"USDImporter","Enabled":true},
+  {"Name":"PythonScriptPlugin","Enabled":true},
+  {"Name":"EditorScriptingUtilities","Enabled":true},
+  {"Name":"MovieRenderPipeline","Enabled":true},
+  {"Name":"SequencerScripting","Enabled":true}
+ ]
+}

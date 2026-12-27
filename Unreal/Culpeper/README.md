@@ -1,0 +1,25 @@
+# The Culpeper in Unreal Engine
+
+This project contains a generated OpenUSD scene and an Unreal Editor bootstrap script. The USD was validated independently. The Unreal import, exposure and movie export still need to be tested in an installed UE5 editor.
+
+## Local project
+
+- SourceArt/Culpeper.usdc contains the room, guests, lamps and camera. Keep the Textures folder next to it.
+- SourceArt/Walk.json records the camera basis, position, vertical field of view and exposure reference at 30 fps.
+- Saved/stage-check.json records geometry, texture and skeleton checks.
+- Launch-Culpeper.ps1 locates a local editor and requests initial setup. Tools/setup.py runs inside Unreal with Python, Sequencer Scripting and USD Importer enabled. It creates /Game/Culpeper/Pub and /Game/Culpeper/PhoneWalk in an empty project. It refuses to overwrite existing assets.
+- To inspect the stage independently, open SourceArt/Culpeper.usdc in Unreal's USD Stage window.
+
+## Comparison
+
+Render PhoneWalk with Movie Render Queue at 720 × 1280, 30 fps, frames 0 through 1224 inclusive. Use PNG output, zero padding 4 and file name format UE_{frame_number}. Keep the stage loaded and confirm the sequencer time track animates guests. Check exposure and shadows before committing to the full render.
+
+Run Python with Tools/three_way.py followed by the original phone recording, Culpeper-Night.mp4, the PNG folder and a new MP4 path. The optional --ffmpeg argument specifies the encoder executable. The script requires the real 1,225-frame render and retains phone audio.
+
+## Transfer limits
+
+The stage uses USD Preview Surface approximations of source finishes. The custom WebGPU shaders, screen space effects, HDR street dome, reflection planes, camera exposure curve and facial morph targets need separate treatment in Unreal. Motion uses 10 Hz sampled skeletal and attachment transforms with interpolation. The camera retains the 30 Hz motion reference. Some lower body geometry extends below the floor because of the original seated rigs. Check materials, light intensity and camera orientation in the target editor. This USD is for local use with the original asset library.
+
+## Regeneration
+
+Copy Tools/ue_capture.js and Tools/ue_run.cjs into the Meridian Studio root with the local library and matching npm dependencies. From there run node ue_run.cjs with the absolute Unreal project folder as its argument. This regenerates the Saved capture, binary buffer and PNGs. Run Tools/ue_stage.py and Tools/ue_validate.py with that folder as their argument using Python with usd-core and NumPy installed. Camera metadata in Walk.json comes from the camera array of Saved/capture.json. See Culpeper-Cast-Credits.md for the additional scan attributions.
