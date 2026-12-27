@@ -21,7 +21,9 @@ def key(ch,index,value):
 def setup():
     if assets.does_asset_exist(level) or assets.does_asset_exist(shot):
         raise RuntimeError('Existing Culpeper assets found. Open Pub and PhoneWalk instead of rebuilding over edits.')
-    stage_path=base/'SourceArt/Culpeper.usdc'
+    stage_path=base/'SourceArt/Night.usda'
+    if not stage_path.exists():
+        stage_path=base/'SourceArt/Culpeper.usdc'
     poses=json.loads((base/'SourceArt/Walk.json').read_text())
     assert len(poses)==1225 and stage_path.exists()
     assets.make_directory('/Game/Culpeper')

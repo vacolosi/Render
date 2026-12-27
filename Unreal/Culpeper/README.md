@@ -33,3 +33,7 @@ Compare-Culpeper.ps1 checks the original clip and the Meridian export, then invo
 ## Short lighting check
 
 Run Tools/test_bar.py in Unreal Editor to request frames 150–152, five seconds into the walk. The check uses the same resolution and samples as the full job and writes to Saved/LightTests/150. Inspect the camera framing, character animation, shelf highlights and any missing texture warnings. Keep the completed test separate and clear its job from the Movie Render Queue before the full run. The queue scripts refuse to replace prior output.
+
+## Street lighting
+
+Run Tools/street_layer.py with the Meridian Studio path and the Unreal project path using the same USD Python environment. It unpacks the local 4096 × 2048 HDR into SourceArt/Textures/Street.hdr and writes a lightweight Night.usda layer. The setup script uses Night.usda when present and otherwise opens the original stage. The dome intensity and heading are initial estimates for the first Unreal test.
