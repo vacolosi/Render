@@ -506,9 +506,9 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
       const bone = g.getObjectByName("Head");
       const variant = [0,1,2,4,3,1,0,4,2,1,4,0,2,3][rank++%14];
       // The two patrons beside the tree share the foreground on the outbound turn.
-      const choice = i === 83 ? 1 : variant;
+      const choice = i === 83 ? 2 : variant;
       head=choice===4?new T.Mesh(headGeo,faceMat):scans[choice].clone();
-      if(choice!==4&&![5,17,31,50].includes(i))hair(head,i,false);
+      if(choice!==4&&![5,17,31,50,83].includes(i))hair(head,i,false);
       const mount = new T.Group();
       mount.quaternion.copy(bone.getWorldQuaternion(Q()).invert());
       mount.position.copy(bone.worldToLocal(V(0.2, 169, 6.4)));
@@ -551,7 +551,7 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
         ),
         cloth,
       );
-      jumper.scale.z = 0.858;
+      jumper.scale.z = i===82 ? 1.01 : 0.858;
       jumper.position.copy(spine.worldToLocal(V(0.5, 138, 2.1)));
       jumper.quaternion.copy(spine.getWorldQuaternion(Q()).invert());
       spine.add(jumper);
@@ -563,10 +563,10 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
       );
       neck.position.set(0, -13, -2);
       head.add(neck);
-      if ([5, 17, 31, 50].includes(i)) {
+      if ([5, 17, 31, 50, 83].includes(i)) {
         const wool = new T.MeshStandardMaterial({
           roughness: 1,
-          color: i === 11 ? 0x7a4c32 : 0x242934,
+          color: i === 83 ? 0x634538 : 0x242934,
         });
         const cap = new T.Mesh(
           new T.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, 1.57),

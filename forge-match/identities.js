@@ -92,6 +92,13 @@ export function hair(mount, i, long) {
     tuft(0, 0, -7.8, 9, 15, 6, 0);
     if (i === 85 || i === 116) {
       tuft(0, 6.1, -6.4, 9.44, 10.25, 9.8, .02);
+      // Gather the locks into a knot above the neck, clear of the scanned scalp.
+      if(i===85){
+        tuft(0, 6.6, -13.4, 9.5, 9.2, 8.1, .07);
+        tuft(0, 9.7, -17.8, 6.4, 5.6, 5.1, -.4);
+        for(let j=-3;j<=3;j++)
+          tuft(j*1.8, 7.6, -17.4, 2.6, 6.9, 3.4, -.26);
+      }
       for(let j=-4;j<=4;j++)
         tuft(j*1.82, -1.6, -11+j*j*.15, 2.65, 14.4+1.75*Math.cos(j*1.34), 4.52, .043*j);
     }
