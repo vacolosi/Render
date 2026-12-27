@@ -70,14 +70,33 @@ export async function exportShot(
       plate.height = height;
       ctx = plate.getContext("2d", { alpha: false });
     }
+    // Use the actual shutter time within each frame, without stretching the
+    // last frame to the end of the recording.
+    const phone = d.tour && d.path.length === 165;
+    const shutter = phone ? 0.72 : 0.5;
     for (let i = 0; i < count; i++) {
       progress(i / count);
       if (fail) throw fail;
-      for (let j = 0; j < samples; j++) {
+      // Extra temporal samples on the fast rotations at the two ends of the bar.
+      const seconds = i / fps;
+      const taps =
+        phone &&
+        samples === 2 &&
+        ((seconds > 23.9 && seconds < 25.6) ||
+          (seconds > 27 && seconds < 30) ||
+          (seconds > 32.8 && seconds < 34.7) ||
+          (seconds > 0.9 && seconds < 5.9))
+          ? 4
+          : samples;
+      for (let j = 0; j < taps; j++) {
         api.seek(
           Math.max(
             0,
-            Math.min(1, (i + 0.5 * ((j + 0.5) / samples - 0.5)) / (count - 1)),
+            Math.min(
+              1,
+              (i + shutter * ((j + 0.5) / taps - 0.5)) /
+                (phone ? fps * d.duration : count - 1),
+            ),
           ),
         );
         api.paintFrame();

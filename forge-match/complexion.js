@@ -70,6 +70,7 @@ export function complexion(mesh, index, cx, eyeY, space, size, depth) {
   geo.setAttribute("eyeAtlas", new T.BufferAttribute(data, 4));
   const old = mesh.material,
     mat = new T.MeshStandardNodeMaterial();
+  mat.userData.skin = true;
   mat.vertexColors = true;
   mat.side = old.side;
   const offset = uniform(new T.Vector2()),
@@ -99,7 +100,7 @@ export function complexion(mesh, index, cx, eyeY, space, size, depth) {
   mat.colorNode = base.mul(mix(vec3(1), tint, skin));
   const rough = old.roughnessMap ? texture(old.roughnessMap).g : float(0.72);
   mat.roughnessNode = mix(
-    mix(rough, float(0.49).add(fine.z.mul(0.16)), skin),
+    mix(rough, float(.52).sub(blush.mul(.13)).add(fine.z.mul(.21)), skin),
     float(0.21),
     iris,
   );

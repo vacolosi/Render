@@ -6,7 +6,8 @@ import { counter, path, length } from "./horseshoe.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { crowd, finishes } from "./taproom.js";
 import * as T from "three/webgpu";
-import { reflector, float } from "three/tsl";
+import {glazingOpacity} from "./patina.js";
+import { reflector } from "three/tsl";
 import {
   geometry,
   glow,
@@ -62,15 +63,15 @@ export function pubTour(d, add, key) {
     exposure: 0.95,
     power: 0,
     shadow: false,
-    fog: 0.012,
+    fog: 0.024,
   });
   Object.assign(d.film, {
     contact: 0.94,
     bounce: 0.47,
-    glow: 0.083,
+    glow: 0.118,
     vignette: 0.29,
     warmth: -0.04,
-    blur: 0.043,
+    blur: 0.066,
   });
   for (const k of Object.keys(pub))
     add(
@@ -117,7 +118,7 @@ export function pubTour(d, add, key) {
     [-4.78, 2.25, -3.55, 3, 0x9dccff],
     [-4.78, 2.2, 2.32, 4, 0xc4dafa],
     [-3.39,1.18,8.02,1.85,0xffaa4c],
-    [-4.39,2.11,7.15,1.6,0xd4dfea],
+    [-4.39,2.11,7.15,1.92,0xb4d8ff],
     [-1.51, 1.78, 7.92, 9, 0xffaf63],
     [6.81, 2.48, 6.6, 6, 0xffc588],
     [-4.51, 2.12, -7.72, 5.4, 0xb9daff],
@@ -220,6 +221,7 @@ function make(g, tex, seed) {
     brass = std(0xc69d5f, 0.24, 0.76),
     cream = std(0xc2b396, 0.48),
     black = std(0x111416);
+  brass.userData.finish = "brass";
   const wire = (a, b, m = iron, r = 0.008) => rod(m, V(...a), V(...b), r, r, 6);
   const panel = (m, x, y, z, w, h, a = 0) => {
     const o = mesh(g, new T.PlaneGeometry(w, h), m, x, y, z);
@@ -429,17 +431,26 @@ function room(g, t) {
     seg(trim, 0, 1.99, L, 0.034, 0.05);
     seg(oak, 0, 0.978, L, 0.066, 0.42, along ? (x < 0 ? .23 : -.23) : .21);
   };
-  const reflected = reflector({ bounces: false, resolutionScale: 0.4 });
+  const reflected = reflector({ bounces: false, resolutionScale: 0.56 });
   const glazing = new T.MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
   });
-  glazing.colorNode = reflected.rgb.mul(0.76);
-  glazing.opacityNode = float(0.25);
+  glazing.colorNode = reflected.rgb.mul(1.19);
+  glazing.opacityNode = glazingOpacity();
   const image = panel(glazing, -5.52, 2.1, 0.08, 16.84, 2.51, P / 2);
   image.pubReflection = reflected.reflector;
   image.add(reflected.target);
   glazing.addEventListener("dispose", () => reflected.dispose());
+  // Front windows share a planar reflection across the two shopfront bays.
+  const front = reflector({bounces:false,resolutionScale:.38});
+  const pane = new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false});
+  pane.colorNode = front.rgb.mul(.96);
+  pane.opacityNode = glazingOpacity();
+  const frontGlass=panel(pane,1.17,2.13,-8.39,9.1,2.42,0);
+  frontGlass.pubReflection=front.reflector;
+  frontGlass.add(front.target);
+  pane.addEventListener("dispose",()=>front.dispose());
   // Pressed steel window stools. A rolled lip around the seat and paired
   // diagonal gussets catch the reflected light from the street.
   const zinc = std(0xa49c8e, 0.36, 0.68),
@@ -739,9 +750,9 @@ function bar(g, t) {
     );
     box(timber, 5.23, 0.51, -0.8, 0.69, 1.02, 7.83);
     if (side === 1) {
-      const mirror = reflector({ bounces: false, resolutionScale: 0.4 }),
+      const mirror = reflector({ bounces: false, resolutionScale: 0.56 }),
         m = new T.MeshBasicNodeMaterial();
-      m.colorNode = mirror.rgb.mul(0.6);
+      m.colorNode = mirror.rgb.mul(.79);
       const o = panel(m, 5.496, 2.29, -0.8, 7.78, 2.65, -P / 2);
       o.pubReflection = mirror.reflector;
       o.add(mirror.target);
@@ -1147,7 +1158,7 @@ function glassMat() {
   return new T.MeshStandardMaterial({
     color: 0xe7f3ff,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.21,
     roughness: 0.08,
     depthWrite: false,
     side: T.DoubleSide,
@@ -1178,7 +1189,7 @@ function dining(g, t) {
     wax = glow(0xffb95b, 1.28);
   ale.emissive.setHex(0x421801);
   const worn = t(4, 0xfff5de, 0.56, 0.56);
-  worn.color.multiplyScalar(1.68);
+  worn.color.multiplyScalar(2.09);
   function chair(x, z, a) {
     const post = (u, v, b, h) =>
       wire(
@@ -1374,7 +1385,7 @@ function dining(g, t) {
 function lights(g, t) {
   const { wire, ball, box, turn, brass, iron, r, finish } = make(g, t, 386);
   const light = glow(0xffda9d, 6),
-    paper = glow(0xffd89e, 2.8);
+    paper = glow(0xffd89e, 2.22);
   paper.side = T.DoubleSide;
   for (const [idx, [x, z]] of lamps.entries()) {
     wire([x, 3.95, z], [x, 2.49, z], iron, 0.011);
@@ -1526,7 +1537,7 @@ async function night(g, pack) {
       map: street,
       side: T.BackSide,
       fog: false,
-      color: new T.Color(0.39, 0.46, 0.56),
+      color: new T.Color(.68,.78,.96),
     }),
     0,
     1.54,

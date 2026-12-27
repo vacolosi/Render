@@ -44,7 +44,7 @@ export function pubCell(x, y, z) {
   return 0;
 }
 
-export function bakePub(nodes, passes = 4) {
+export function bakePub(nodes, passes = 5) {
   const lights = nodes
     .filter((n) => n.visible && ["spot", "lamp"].includes(n.kind))
     .map((n) => {

@@ -10,6 +10,10 @@ const V = (...p) => new T.Vector3(...p),
   rot = (x, y, z) => Q().setFromEuler(new T.Euler(x, y, z));
 const { sin, cos, exp } = Math;
 function server(g, i = 1, sits=false) {
+  const passTime = ({
+    113:10.6,114:11.5,115:13.9,116:14.6,117:15.9,118:16.6,
+    119:18.4,121:20.4,125:26.4,126:27.2
+  })[i] ?? -10;
   g.updateMatrixWorld(true);
   const bones = {};
   g.traverse((b) => {
@@ -145,13 +149,16 @@ function server(g, i = 1, sits=false) {
       flow = sin(0.67 * t + phase),
       lean = seated
         ? 0.085 + 0.062 * flow + 0.053 * response - 0.057 * lift
-        : 0.017 * flow;
+        : 0.017 * flow + .054 * emphasis + .043 * response;
+    // Short, staggered turns towards a passing guest followed by a delayed shoulder turn.
+    const notice = delay => ramp(elapsed-delay,passTime-.88,passTime-.48)*(1-ramp(elapsed-delay,passTime+.18,passTime+.93));
+    const turn = Math.sign(cos(phase)) * (1-lift);
     const check = 0.5 + 0.5 * sin(1.41 * t + phase + 0.4 * cos(2 * t));
     bend(
       "Spine1",
       lean + 0.059 + 0.018 * cos(t * 2),
-      0.068 * sin(t * 1.3 + phase),
-      0.018 * cos(t + phase) + (i >= 41 ? 0.049 : 0.023) * shift,
+      0.068 * sin(t * 1.3 + phase) + .13*turn*notice(.17),
+      0.018 * cos(t + phase) + (seated ? .021 : .066) * shift,
     );
     bend(
       "Head",
@@ -163,7 +170,7 @@ function server(g, i = 1, sits=false) {
         0.023 * emphasis +
         0.055 * lift -
         0.151 * tip,
-      take.yaw * 0.69 +
+      take.yaw * 0.69 + .44*turn*notice(0) +
         0.093 * sin(t * 0.89 + phase) +
         (i >= 41 ? 0.46 : 0.24) * glance * cos(phase) * (1 - lift) +
         0.056 * shift,
@@ -478,7 +485,8 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
     const mat = body.material.clone();if(male)mat.color.setRGB(.85,.79,.76);
     mat.map = maps[i % maps.length];if(i===112)mat.color.setRGB(.83,.81,.8);
     mat.map.colorSpace = T.SRGBColorSpace;
-    mat.roughness = 0.68;
+    mat.userData.portrait=true;
+    mat.roughness = .56 + .085*sin(i*4.62);
     g.traverse((o) => {
       if (!o.isMesh) return;
       o.material = mat;
@@ -496,12 +504,15 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
     let head;
     if (male) {
       const bone = g.getObjectByName("Head");
-      const choice=([0,1,2,4,3,1,0,4,2,1,4,0,2,3][rank++%14]);
+      const variant = [0,1,2,4,3,1,0,4,2,1,4,0,2,3][rank++%14];
+      // The two patrons beside the tree share the foreground on the outbound turn.
+      const choice = i === 83 ? 1 : variant;
       head=choice===4?new T.Mesh(headGeo,faceMat):scans[choice].clone();
       if(choice!==4&&![5,17,31,50].includes(i))hair(head,i,false);
       const mount = new T.Group();
       mount.quaternion.copy(bone.getWorldQuaternion(Q()).invert());
       mount.position.copy(bone.worldToLocal(V(0.2, 169, 6.4)));
+      head.material.userData.portrait=true;
       head.scale.set(0.98 + 0.08 * cos(i * 3), 1 + 0.054 * sin(i), 1);
       mount.add(head);
       bone.add(mount);
@@ -519,7 +530,9 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
           0x263039, 0x723831, 0x29413d, 0x242329, 0x465260, 0x433735, 0x253941,
         ][i % 7],
       });
-      if(i===82)cloth.color.setHex(0x1f1b23);if([60,63,77,88,102].includes(i))cloth.color.setHex(0x9b2023);if([66,71,78,92].includes(i))cloth.color.setHex(0xc5a889);if(i%3!==0)fabric(cloth,i);const jumper = new T.Mesh(
+      if(i===83)cloth.color.setHex(0x282a30);
+      if(i===82)cloth.color.setHex(0x1f1b23);if([60,63,77,88,102].includes(i))cloth.color.setHex(0x701f24);if([66,71,78,92].includes(i))cloth.color.setHex(0xc5a889);if(i%3!==0)fabric(cloth,i);
+      if(i>112)cloth.color.setHex([0x43353d,0x89654c,0x25332d,0x434967,0x77452d][i%5]);const jumper = new T.Mesh(
         new T.LatheGeometry(
           [
             [0, -35],
@@ -570,7 +583,7 @@ async function diners(parent, pack, shade, cast, source, faceMat) {
         hem.scale.z = 1.35;
         head.add(hem);
       }
-      if (i % 3 === 1) {
+      if (i % 3 === 1 || i === 83) {
         const rim = new T.MeshStandardMaterial({
           color: 0x2d2925,
           roughness: 0.34,

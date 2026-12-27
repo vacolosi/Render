@@ -39,6 +39,7 @@ export async function finishes(pack) {
       roughness,
       normalScale: new T.Vector2(strength, strength),
     });
+    mat.userData.finish = i;
     if (disp) {
       mat.displacementMap = disp;
       mat.displacementScale = 0.031;
@@ -138,6 +139,13 @@ const cast = [
    [7.41,3.01,-1.38],[7.37,1.89,-1.86],[7.58,.02,-2.46]
   ].map(([x,z,a])=>[0,x,z,a,0]),
   [0,-2.66,7.47,-2.73,1],
+  // Street rail and the standing groups either side of the door.
+  ...[[-4.77,3.48,-.91],[-4.69,2.68,-2.49],[-4.79,.24,.52],
+      [-4.72,-.62,2.32],[-4.8,-2.72,-.28],[-4.71,-3.42,-2.45],
+      [-3.65,-6.61,.68],[-3.39,-7.31,2.95],[-1.98,-4.78,1.83],
+      [-1.24,-4.79,-1.29],[.31,-6.49,1.91],[.92,-6.88,-1.11],
+      [6.06,-2.49,.68],[6.29,-1.71,2.94],[-.72,6.57,-2.9]
+    ].map(([x,z,a])=>[0,x,z,a,0]),
 
 ];
 function performer(model, index, [type, x, z, yaw, seated]) {

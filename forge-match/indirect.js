@@ -1,3 +1,4 @@
+import { patina, portrait } from "./patina.js";
 import * as T from "three/webgpu";
 import {
   texture3D,
@@ -69,6 +70,10 @@ export function pubLighting() {
     );
   }
   function shade(m) {
+    if (m.isMeshStandardNodeMaterial && m.userData.skin) {
+      m.setupLightMap = () => new T.IrradianceNode(bounced);
+      return m;
+    }
     if (
       !m.isMeshStandardMaterial ||
       m.isMeshPhysicalMaterial ||
@@ -80,6 +85,8 @@ export function pubLighting() {
     if (!cache.has(m)) {
       const mat = new T.MeshStandardNodeMaterial();
       T.MeshStandardMaterial.prototype.copy.call(mat, m);
+      if (m.userData.portrait) portrait(mat);
+      if (m.userData.finish !== undefined) patina(mat, m.userData.finish);
       mat.setupLightMap = () => new T.IrradianceNode(bounced);
       cache.set(m, mat);
     }

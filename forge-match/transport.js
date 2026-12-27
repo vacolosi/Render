@@ -6,7 +6,7 @@ export const dimensions = [72, 32, 72],
 const [W, H, D] = dimensions,
   plane = W * H,
   N = plane * D,
-  count = 64;
+  count = 96;
 const steps = [1, -1, W, -W, plane, -plane];
 const directions = Array.from({ length: count }, (_, k) => {
   const y = 1 - ((k + 0.5) * 2) / count,

@@ -1,5 +1,7 @@
+import {phoneGain} from "./walk.js";
 import {pubLighting} from "./indirect.js";
-import {residual} from "./handheld.js";import { film } from "./film.js";
+import {residual} from "./handheld.js";
+import { film } from "./film.js";
 import { weatherSystem, skies, season } from "./alpine.js";
 import { pagesFor } from "./stream.js";
 import * as T from "three/webgpu";
@@ -136,6 +138,7 @@ export async function engine(host) {
       });
     }
     if(current) indirect.update(current);
+    if(current?.tour && path?.length===165) renderer.toneMappingExposure=current.env.exposure*(preview?phoneGain(elapsed):1);
     for (const o of roots.values())
       o.children[0]?.userData.pubTick?.(elapsed, camera);
     camera.updateMatrixWorld();
@@ -162,7 +165,7 @@ export async function engine(host) {
     }
     if (current?.film?.enabled && renderer.backend.isWebGPUBackend) {
       finish ??= film(renderer, scene, camera);
-      finish(current.film, orbit.target);
+      finish(current.film, orbit.target, current.tour && current.nodes.some(n => n.kind === "taproom"));
     } else renderer.render(scene, camera);
   }
   function render() {
@@ -472,7 +475,13 @@ export async function engine(host) {
 
     if(current.tour && path.length===165){
       const u=t*(residual.length-1),k=Math.min(residual.length-2,Math.floor(u));
-      const [pan,tilt,roll]=residual[k].map((v,l)=>T.MathUtils.lerp(v,residual[k+1][l],u-k));
+      // A symmetric filter preserves the timing of the phone's orientation track.
+      const filtered = (j,axis) => .66 * residual[j][axis] + .17 * (
+        residual[Math.max(0,j-1)][axis] + residual[Math.min(j+1,residual.length-1)][axis]
+      );
+      const [pan,tilt,roll]=[0,1,2].map(axis =>
+        T.MathUtils.lerp(filtered(k,axis), filtered(k+1,axis), u-k)
+      );
       camera.rotateY(-pan*.76);camera.rotateX(tilt*.84);camera.rotateZ(roll*.77);
       camera.updateMatrixWorld();
     }

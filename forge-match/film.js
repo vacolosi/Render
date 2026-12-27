@@ -20,8 +20,8 @@ export function film(renderer, scene, camera) {
     depth = view.getTextureNode("depth");
   const gi = ssgi(rgb, depth, null, camera);
   gi.useTemporalFiltering = false;
-  gi.sliceCount.value = 3;
-  gi.stepCount.value = 8;
+
+
   gi.resolutionScale = 0.67;
   gi.radius.value = 2.1;
   gi.thickness.value = 0.32;
@@ -53,7 +53,9 @@ export function film(renderer, scene, camera) {
   ).mul(vignette);
   const pipeline = new RenderPipeline(renderer, vec4(lit.mul(grade), 1));
   let lens;
-  return (cfg, aim) => {
+  return (cfg, aim, pub = false) => {
+    gi.sliceCount.value = pub ? 4 : 3;
+    gi.stepCount.value = pub ? 10 : 8;
     contact.value = cfg.contact;
     bounce.value = cfg.bounce;
     edge.value = cfg.vignette;
