@@ -23,3 +23,9 @@ The stage uses USD Preview Surface approximations of source finishes. The custom
 ## Regeneration
 
 Copy Tools/ue_capture.js and Tools/ue_run.cjs into the Meridian Studio root with the local library and matching npm dependencies. From there run node ue_run.cjs with the absolute Unreal project folder as its argument. This regenerates the Saved capture, binary buffer and PNGs. Run Tools/ue_stage.py and Tools/ue_validate.py with that folder as their argument using Python with usd-core and NumPy installed. Camera metadata in Walk.json comes from the camera array of Saved/capture.json. See Culpeper-Cast-Credits.md for the additional scan attributions.
+
+## Render and assemble
+
+After validating the imported lighting, camera and animation in Unreal Editor, run Tools/render.py using Execute Python Script. This prepares a 720 × 1280 PNG sequence with four temporal samples in Saved/PhoneWalk. The script stops if another job is queued or output files already exist. The local editor must be installed to test this step.
+
+Compare-Culpeper.ps1 checks the original clip and the Meridian export, then invokes the comparison script. Supply -Original, -Studio or -Encoder to change the local paths. It requires UE_0000.png through UE_1224.png and will not replace an existing comparison.
