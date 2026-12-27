@@ -29,3 +29,7 @@ Copy Tools/ue_capture.js and Tools/ue_run.cjs into the Meridian Studio root with
 After validating the imported lighting, camera and animation in Unreal Editor, run Tools/render.py using Execute Python Script. This prepares a 720 × 1280 PNG sequence with four temporal samples in Saved/PhoneWalk. The script stops if another job is queued or output files already exist. The local editor must be installed to test this step.
 
 Compare-Culpeper.ps1 checks the original clip and the Meridian export, then invokes the comparison script. Supply -Original, -Studio or -Encoder to change the local paths. It requires UE_0000.png through UE_1224.png and will not replace an existing comparison.
+
+## Short lighting check
+
+Run Tools/test_bar.py in Unreal Editor to request frames 150–152, five seconds into the walk. The check uses the same resolution and samples as the full job and writes to Saved/LightTests/150. Inspect the camera framing, character animation, shelf highlights and any missing texture warnings. Keep the completed test separate and clear its job from the Movie Render Queue before the full run. The queue scripts refuse to replace prior output.
