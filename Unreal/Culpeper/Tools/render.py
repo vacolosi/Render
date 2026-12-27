@@ -10,6 +10,10 @@ if globals().get("BAR_PREVIEW"):
     MAP = "/Game/Culpeper/PubPreview.PubPreview"
     SHOT = "/Game/Culpeper/BarCheck.BarCheck"
 
+if globals().get("LIVE"):
+    MAP = "/Game/Culpeper/Live.Live"
+    SHOT = "/Game/Culpeper/Tour.Tour"
+
 def render(test_frame=None):
     if test_frame is not None and not 0 <= test_frame < 1225:
         raise ValueError("Test frame must be between 0 and 1224")
@@ -47,7 +51,7 @@ def render(test_frame=None):
     aa = config.find_or_add_setting_by_class(u.MoviePipelineAntiAliasingSetting)
     aa.engine_warm_up_count = 48
     aa.render_warm_up_count = 16
-    aa.temporal_sample_count = 4
+    aa.temporal_sample_count = 2 if globals().get("LIVE") else 4
     aa.spatial_sample_count = 1
     return subsystem.render_queue_with_executor(u.MoviePipelinePIEExecutor)
 

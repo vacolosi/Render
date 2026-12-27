@@ -6,6 +6,10 @@ base=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 preview=globals().get('BAR_PREVIEW',False)
 level='/Game/Culpeper/PubPreview' if preview else '/Game/Culpeper/Pub'
 shot='/Game/Culpeper/BarCheck' if preview else '/Game/Culpeper/PhoneWalk'
+live=globals().get('LIVE',False)
+if live:
+    level='/Game/Culpeper/Live'
+    shot='/Game/Culpeper/Tour'
 assets=u.EditorAssetLibrary
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
@@ -23,6 +27,8 @@ def setup():
     if assets.does_asset_exist(level) or assets.does_asset_exist(shot):
         raise RuntimeError('Existing Culpeper assets found. Open Pub and PhoneWalk instead of rebuilding over edits.')
     stage_path=base/('SourceArt/BarShot.usdc' if preview else 'SourceArt/Night.usda')
+    if live:stage_path=base/'SourceArt/Live.usda'
+    if live and not stage_path.exists():raise FileNotFoundError(stage_path)
     if not stage_path.exists():
         stage_path=base/'SourceArt/Culpeper.usdc'
     poses=json.loads((base/'SourceArt/Walk.json').read_text())
@@ -55,6 +61,12 @@ def setup():
     focus=lens.get_editor_property('focus_settings')
     focus.set_editor_property('focus_method',u.CameraFocusMethod.DISABLE)
     lens.set_editor_property('focus_settings',focus)
+    if live:
+        pp=lens.get_editor_property('post_process_settings')
+        for k,v in [('auto_exposure_bias',-1.35),('motion_blur_amount',.18),('bloom_intensity',.38)]:
+            pp.set_editor_property('override_'+k,True)
+            pp.set_editor_property(k,v)
+        lens.set_editor_property('post_process_settings',pp)
     seq=u.AssetToolsHelpers.get_asset_tools().create_asset(shot.split('/')[-1],'/Game/Culpeper',u.LevelSequence,u.LevelSequenceFactoryNew())
     seq.set_display_rate(u.FrameRate(30,1))
     seq.set_playback_start(0);seq.set_playback_end(1225)
@@ -71,6 +83,21 @@ def setup():
     prev=None
     for i,pose in enumerate(poses):
         m=pose['matrix']
+        if live:
+            def smooth(knots):
+                t=i/30
+                for (a,x),(b,y) in zip(knots,knots[1:]):
+                    if a<=t<=b:
+                        f=(t-a)/(b-a)
+                        return x+(y-x)*f*f*(3-2*f)
+                return 0.
+            yaw=math.radians(smooth([(0,0),(1,-4),(3,1),(4,0),(5,7),(6,0),(8,-9),(12,-12),(16,-10),(18,-6),(19.5,0),(21,-5),(23,0),(24,-6),(26,-4),(27,0),(28,7),(29,0),(31,-6),(33,0),(35,7),(37,4),(39,9),(41,7)]))
+            m=m[:]
+            for j in [0,4,8]:
+                x,z=m[j],m[j+2]
+                m[j]=math.cos(yaw)*x-math.sin(yaw)*z
+                m[j+2]=math.sin(yaw)*x+math.cos(yaw)*z
+            m[13]-=smooth([(0,.02),(4,.04),(5,.09),(8,.035),(24,.035),(26,0),(30,.04),(41,.03)])
         p=loc+direction([m[12+j]-first[12+j] for j in range(3)])*100.
         r=u.MathLibrary.make_rot_from_xz(direction([-v for v in m[8:11]]),direction(m[4:7]))
         angles=[r.roll,r.pitch,r.yaw]
@@ -80,6 +107,6 @@ def setup():
         key(focal,i,12/math.tan(math.radians(pose['fov'])*.5))
     levels.save_current_level()
     assets.save_loaded_asset(seq,False)
-    if not preview: u.LevelSequenceEditorBlueprintLibrary.open_level_sequence(seq)
-    u.log('Culpeper ready. Render PhoneWalk at 720 x 1280, 30 fps.')
+    if not preview and not live: u.LevelSequenceEditorBlueprintLibrary.open_level_sequence(seq)
+    u.log(f'Culpeper ready. Render {shot} at 720 x 1280, 30 fps.')
 setup()

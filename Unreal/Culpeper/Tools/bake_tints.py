@@ -5,7 +5,8 @@ from PIL import Image
 import json
 home=Path(__file__).resolve().parents[1]
 folder=home/'SourceArt'
-s=Usd.Stage.Open(str(folder/'BarShot.usdc'))
+import sys
+s=Usd.Stage.Open(str(folder/('Cast.usdc' if '--crowd' in sys.argv else 'BarShot.usdc')))
 materials=json.loads((home/'Saved/capture.json').read_text())['materials']
 seen={}
 for p in s.Traverse():

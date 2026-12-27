@@ -1,6 +1,6 @@
 # The Culpeper in Unreal Engine
 
-This project contains a generated OpenUSD scene and an Unreal Editor bootstrap script. The USD was validated independently. The Unreal import, exposure and movie export still need to be tested in an installed UE5 editor.
+This project contains a generated OpenUSD scene and an Unreal Editor bootstrap script. The full animated walkthrough uses /Game/Culpeper/Live and /Game/Culpeper/Tour. Unreal Engine 5.9.0 completed the 1,225-frame render at 720 x 1280 and 30 fps. The original individual-rig import below is retained for reference.
 
 ## Local project
 
@@ -44,4 +44,22 @@ Open the local preview with Preview-Culpeper.ps1. PubPreview and BarCheck are se
 
 To rebuild in a fresh project with the local USD sources and capture.json, run Tools/bar_preview.py, Tools/bar_shot.py and Tools/bake_tints.py in order with Python, NumPy, Pillow and OpenUSD. This generates a local BarShot.usdc with resolved texture paths. Regenerate it after moving the project. Run Tools/check_in_editor.py in a dedicated Unreal Editor session with -ExecutePythonScript and -RenderOffscreen. The script saves the preview level, renders frames 150 through 152 in Saved/LightTests/150 and exits on success. Archive that directory before a new take. Never run the automated test in an editor containing unsaved work.
 
-Full animated import was stopped for memory pressure on a 32 GB machine. The preview strips skinning data. Unreal also warned about virtual shadow map light overlap. No full Unreal walk has been validated.
+Full animated import was stopped for memory pressure on a 32 GB machine. The preview strips skinning data. Unreal also warned about virtual shadow map light overlap. The grouped production scene below supersedes this experiment.
+
+## Full animated tour
+
+The build uses the local capture and street environment described above. Run these commands from the project directory with the OpenUSD Python bindings, NumPy, Pillow and meshoptimizer 0.2.30a0 available. Archive existing generated assets before rebuilding. The editor scripts use dedicated sessions that close automatically.
+
+```powershell
+python Tools/ue_stage.py . --crowd
+python Tools/bake_tints.py --crowd
+python Tools/palette.py
+python Tools/check_cast.py
+.\Tour-Culpeper.ps1 -Step Build
+.\Tour-Culpeper.ps1 -Step Render
+.\Tour-Culpeper.ps1 -Step Compare
+```
+
+Cast.usdc batches the 129 guests into 13 skeletal meshes, keeping their joint tracks independent. The 4,010,643-triangle scene uses simplified crowd meshes. Live.usda combines the HDR environment with Finishes.usdc for tinted bottles and foliage. The validator checks every guest at five sample times. During Movie Render Queue playback, CastCheck logs a sample joint per group every two seconds. This is a playback diagnostic, not a check of every joint.
+
+Saved/PhoneWalk holds the ungraded frames. Review exports use the phone recording's audio, a shared colour transform, and an opening crop and timing correction. The lamp crosses at five seconds and timing returns to the original by eight seconds. The rest of the camera path uses adjusted camera angles and height. Framing is approximate. Known issues include occasional mesh clipping and shadow-map overflow warnings in dense lighting.

@@ -9,7 +9,10 @@ raw=np.memmap(home/'Saved/mesh.bin',mode='r',dtype='u1')
 def array(pair,n,dtype='f'):
     start,length=pair
     return raw[start:start+length].view(dtype).reshape(-1,n)
-stage=Usd.Stage.CreateNew('Culpeper.usdc')
+crowd='--crowd' in sys.argv
+if crowd:
+    import meshoptimizer as mo
+stage=Usd.Stage.CreateNew('Cast.usdc' if crowd else 'Culpeper.usdc')
 G.SetStageUpAxis(stage,G.Tokens.y)
 G.SetStageMetersPerUnit(stage,1.)
 stage.SetTimeCodesPerSecond(30);stage.SetFramesPerSecond(30)
@@ -73,6 +76,15 @@ def bindmesh(path,rec,bones=None):
         if mat<0:continue
         inds=idx[part['start']:part['start']+part['count']]
         if not len(inds):continue
+        if crowd and bones is not None and len(inds)>2400:
+            source=np.ascontiguousarray(inds,dtype=np.uint32)
+            out=np.empty_like(source)
+            n=mo.simplify(out,source,np.ascontiguousarray(pts,dtype=np.float32),
+                          target_index_count=max(1800,len(inds)//4),target_error=.006)
+            if n>len(inds)*.55 and len(inds)>7500:
+                k=mo.simplify_sloppy(out,source,np.ascontiguousarray(pts,dtype=np.float32),target_index_count=max(3600,len(inds)//3),target_error=.025)
+                n=k
+            if n>=300:inds=out[:n]
         subset,ids=np.unique(inds,return_inverse=True)
         ids=ids.reshape(-1,3)
         mesh=G.Mesh.Define(stage,path+'_'+str(si))
@@ -148,6 +160,17 @@ print('Room, lights and camera saved',flush=True)
 actors=data['actors']
 motion=raw[data['motion']:].view('f').reshape(data['samples'],-1,10)
 assert motion.shape[1]==sum(a['count'] for a in actors) and np.isfinite(motion).all()
+if crowd:
+    # Concatenate contiguous joint ranges while preserving all independent performances.
+    merged=[]
+    for first in range(0,len(actors),10):
+        group=dict(meshes=[],count=0)
+        for actor in actors[first:first+10]:
+            for mesh in actor['meshes']:
+                group['meshes'].append(dict(mesh,bones=[v+group['count'] for v in mesh['bones']]))
+            group['count']+=actor['count']
+        merged.append(group)
+    actors=merged
 offset=0
 for i,actor in enumerate(actors):
     path=root+'/People/Guest%03d'%i
