@@ -6,6 +6,10 @@ PROJECT = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 MAP = "/Game/Culpeper/Pub.Pub"
 SHOT = "/Game/Culpeper/PhoneWalk.PhoneWalk"
 
+if globals().get("BAR_PREVIEW"):
+    MAP = "/Game/Culpeper/PubPreview.PubPreview"
+    SHOT = "/Game/Culpeper/BarCheck.BarCheck"
+
 def render(test_frame=None):
     if test_frame is not None and not 0 <= test_frame < 1225:
         raise ValueError("Test frame must be between 0 and 1224")

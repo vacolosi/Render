@@ -3,8 +3,9 @@ import unreal as u
 import math,json
 from pathlib import Path
 base=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
-level='/Game/Culpeper/Pub'
-shot='/Game/Culpeper/PhoneWalk'
+preview=globals().get('BAR_PREVIEW',False)
+level='/Game/Culpeper/PubPreview' if preview else '/Game/Culpeper/Pub'
+shot='/Game/Culpeper/BarCheck' if preview else '/Game/Culpeper/PhoneWalk'
 assets=u.EditorAssetLibrary
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
@@ -21,7 +22,7 @@ def key(ch,index,value):
 def setup():
     if assets.does_asset_exist(level) or assets.does_asset_exist(shot):
         raise RuntimeError('Existing Culpeper assets found. Open Pub and PhoneWalk instead of rebuilding over edits.')
-    stage_path=base/'SourceArt/Night.usda'
+    stage_path=base/('SourceArt/BarShot.usdc' if preview else 'SourceArt/Night.usda')
     if not stage_path.exists():
         stage_path=base/'SourceArt/Culpeper.usdc'
     poses=json.loads((base/'SourceArt/Walk.json').read_text())
@@ -30,8 +31,8 @@ def setup():
     if not levels.new_level(level):raise RuntimeError('Could not create the pub map')
     usd=actors.spawn_actor_from_class(u.UsdStageActor,u.Vector())
     usd.set_actor_label('Culpeper | Meridian USD')
-    usd.set_editor_property('root_layer',u.FilePath(file_path=stage_path.as_posix()))
-    usd.set_editor_property('time',0.)
+    usd.set_root_layer(stage_path.as_posix())
+    usd.set_time(0.)
     c=usd.get_generated_component('/Culpeper/WalkCamera')
     if not c:raise RuntimeError('USD camera missing. Inspect the USD Stage import log.')
     # Derive the stage basis from the translated camera to account for axis
@@ -54,7 +55,7 @@ def setup():
     focus=lens.get_editor_property('focus_settings')
     focus.set_editor_property('focus_method',u.CameraFocusMethod.DISABLE)
     lens.set_editor_property('focus_settings',focus)
-    seq=u.AssetToolsHelpers.get_asset_tools().create_asset('PhoneWalk','/Game/Culpeper',u.LevelSequence,u.LevelSequenceFactoryNew())
+    seq=u.AssetToolsHelpers.get_asset_tools().create_asset(shot.split('/')[-1],'/Game/Culpeper',u.LevelSequence,u.LevelSequenceFactoryNew())
     seq.set_display_rate(u.FrameRate(30,1))
     seq.set_playback_start(0);seq.set_playback_end(1225)
     binding=seq.add_possessable(native)
@@ -79,6 +80,6 @@ def setup():
         key(focal,i,12/math.tan(math.radians(pose['fov'])*.5))
     levels.save_current_level()
     assets.save_loaded_asset(seq,False)
-    u.LevelSequenceEditorBlueprintLibrary.open_level_sequence(seq)
+    if not preview: u.LevelSequenceEditorBlueprintLibrary.open_level_sequence(seq)
     u.log('Culpeper ready. Render PhoneWalk at 720 x 1280, 30 fps.')
 setup()

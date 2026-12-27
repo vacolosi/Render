@@ -37,3 +37,11 @@ Run Tools/test_bar.py in Unreal Editor to request frames 150–152, five seconds
 ## Street lighting
 
 Run Tools/street_layer.py with the Meridian Studio path and the Unreal project path using the same USD Python environment. It unpacks the local 4096 × 2048 HDR into SourceArt/Textures/Street.hdr and writes a lightweight Night.usda layer. The setup script uses Night.usda when present and otherwise opens the original stage. The dome intensity and heading are initial estimates for the first Unreal test.
+
+## Unreal 5.9 bar lighting preview
+
+Open the local preview with Preview-Culpeper.ps1. PubPreview and BarCheck are separate from the full animation. The camera starts at frame 150. The 32 guests whose bounding boxes intersect the camera frustum are frozen at that time. Moving away from the shot reveals missing guests.
+
+To rebuild in a fresh project with the local USD sources and capture.json, run Tools/bar_preview.py, Tools/bar_shot.py and Tools/bake_tints.py in order with Python, NumPy, Pillow and OpenUSD. This generates a local BarShot.usdc with resolved texture paths. Regenerate it after moving the project. Run Tools/check_in_editor.py in a dedicated Unreal Editor session with -ExecutePythonScript and -RenderOffscreen. The script saves the preview level, renders frames 150 through 152 in Saved/LightTests/150 and exits on success. Archive that directory before a new take. Never run the automated test in an editor containing unsaved work.
+
+Full animated import was stopped for memory pressure on a 32 GB machine. The preview strips skinning data. Unreal also warned about virtual shadow map light overlap. No full Unreal walk has been validated.
