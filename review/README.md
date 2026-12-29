@@ -1,0 +1,15 @@
+# Shot review
+
+From Meridian Studio run ./Start-Review.ps1 in PowerShell. The launcher opens the local viewer. Keep the terminal open while using Review. The Worlds toolbar links to the same local page. Only the three named source/preview streams and comparison are served on 127.0.0.1:8764. Closing the service stops new requests.
+
+Requires Python, NumPy, SciPy, OpenCV, and FFmpeg with libx264 and drawtext. The launcher includes the project-local Saved/AnalysisLib directory in Python's search path. Set MERIDIAN_FFMPEG, MERIDIAN_PHONE or MERIDIAN_PROJECT to override local paths. The existing Culpeper-Unreal.mp4 review cut must be in the Studio folder. The 30 fps portrait framing and 1,225 frames are specific to this walk.
+
+**Compare & correct** reads the reference and previous cut again. The analysis uses a normalized 9 × 16 brightness layout and five channel percentiles. It tries bounded crops every sixth frame, smooths the winning offsets, and fits smooth per-channel curves over time. The remaining frames are correlated in time with the fitting frames. They measure the fit on this video only. No phone pixels are composited into the Unreal image. The normalized phone stream and original audio accompany the comparison. Outputs live under Saved/Review.
+
+The amber line is the previous error and mint is the matched error. Jump to the three highest two-second windows or a known landmark, switch versions and drag Wipe. Space plays or pauses and arrows single-step with focus outside a control.
+
+**Unreal** uses a separate session. Close other copies of the project, then run ./Link-Unreal.ps1 to load Live and control Sequencer locally. The link accepts only known actions. Send frame compensates for the previous cut's easing near the pendant. The first link with a report duplicates Tour to MatchedTour and adjusts focal length, yaw and pitch without changing Tour. This approximates the digital crop with a physical camera and keeps source sequence time. Existing MatchedTour edits are preserved on later runs. Rename MatchedTour in Unreal before requesting a fresh copy. Exported videos are corrected from the previous Unreal render. To render the actual duplicate, choose Live and MatchedTour in Movie Render Queue.
+
+Run ./Link-Unreal.ps1 -Audit in a separate session to sample the authored camera path every 15 frames plus the final key. Reopen Review for fresh checks. These are editor evaluations, not free roaming or a packaged game test. The short forward collision probe can miss geometry without query collision. Animation checks use a few bones per group. A flagged frame is a review point and does not establish the cause.
+
+Keep rules.json under version control. Record recurring issues there and check known landmarks after changes. Limits cover crop, channel shifts, frozen frames, sudden image changes, minimum group count, path speed and improvement. The encoder also rejects increased color error or a 20% rise in 95th-percentile frame variation. Avoid treating a lower score as evidence of realistic humans or identical geometry.

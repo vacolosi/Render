@@ -1,0 +1,6 @@
+{
+  "fps":30, "frames":1225, "maxCrop":0.095, "maxChannelShift":26,
+  "maxFrameDelta":0.16, "freezeFrames":6, "minimumGroups":13,
+  "maxCameraStepCm":12, "minimumGain":0.01,
+  "landmarks":[[0,"Greenery"],[90,"Tree"],[150,"Pendant"],[315,"Long table"],[495,"Street door"],[615,"Front windows"],[780,"Stairwell"],[835,"Back bar"],[1020,"Return"],[1200,"Wall table"]]
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian Studio · Shot review</title><link rel="stylesheet" href="/style.css">
+<header><svg width="34" height="29" viewBox="0 0 36 32"><path fill="#84ebcd" d="M0 28 13 4h6L6 28zm10 0L23 4h2l11 24h-7l-6-14-7 14z"/></svg><b>Meridian</b><span>STUDIO</span><em>/</em>Shot review<div class="space"></div><small id="state" role="status">Connecting…</small><button id="run" class="primary">Compare &amp; correct</button></header>
+<main><section>
+<div class="bar"><strong>The Culpeper</strong><div class="space"></div><button id="before">Previous</button><button id="after" class="active">Matched</button><button id="wipe">Wipe</button></div>
+<div class="stage" id="stage">
+<figure><video id="phone" playsinline preload="auto"></video><label>PHONE</label></figure>
+<figure><video id="render" playsinline muted preload="auto"></video><label id="take">UNREAL · MATCHED</label></figure>
+<input id="split" type="range" min="0" max="100" aria-label="Wipe position"></div>
+<div class="bar controls"><button id="back" title="Previous frame">−1</button><button id="play">Play</button><button id="next" title="Next frame">+1</button><code id="time">00:00:00</code><div class="space"></div><a href="/side" download="Culpeper-Reference-Check.mp4">Save comparison ↗</a></div>
+<div class="timeline"><canvas id="graph" height="60"></canvas><input aria-label="Frame" type="range" id="seek" min="0" max="1224" value="0"></div>
+<div class="legend"><i></i> Previous error <i></i> Matched error<div class="space"></div>30 FPS · 1,225 frames</div>
+</section><aside>
+<h3>Reference match</h3><div id="score">—</div><small id="detail">Waiting for analysis</small>
+<div id="stats"></div>
+<h3>Largest differences</h3><div id="worst"></div><h3>Review points</h3><div id="markers"></div>
+<h3>Path checks</h3><div id="checks">Waiting for Unreal</div>
+<h3>Unreal Editor <small id="connection">Offline</small></h3>
+<div class="actions"><button data-op="seek">Send frame</button><button data-op="play">Play</button><button data-op="pause">Pause</button></div>
+<p id="hint">Start Link-Unreal.ps1 to control the Tour sequence.</p>
+<details><summary>How the score works</summary><p>Lower error is better. Each score combines normalized 9 × 16 brightness layout error and twice the average channel percentile error. Every sixth frame guides the crop and color curves. Other frames are used to check the result. This does not measure photorealism.</p></details>
+</aside></main><script src="/app.js"></script></html>
