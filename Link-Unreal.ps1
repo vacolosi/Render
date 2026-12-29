@@ -6,5 +6,5 @@ if (!(Test-Path "$project/Content/Culpeper/Live.umap")){throw 'Build the Live le
 $scriptPath="$PSScriptRoot/Unreal/Culpeper/Tools/studio_link.py"
 $params=@("$project/Culpeper.uproject",'/Game/Culpeper/Live',"-ExecutePythonScript=$scriptPath",'-CoreLimit=4','-NoLiveCoding')
 $env:MERIDIAN_AUDIT=if($Audit){'1'}else{'0'}
-if($Audit){$params+=@('-Unattended','-RenderOffscreen','-NoSound','-NoBackgroundThrottling')}
+if($Audit){$params[1]="/Engine/Maps/Entry";$params+=@('-Unattended','-RenderOffscreen','-NoSound','-NoBackgroundThrottling')}
 & $editor @params

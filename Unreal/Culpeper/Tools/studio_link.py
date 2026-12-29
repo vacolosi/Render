@@ -5,6 +5,8 @@ import unreal as u
 root=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 bus=root/'Saved'/'Review'
 bus.mkdir(exist_ok=True)
+if os.environ.get('MERIDIAN_AUDIT')=='1':
+    u.get_editor_subsystem(u.LevelEditorSubsystem).load_level('/Game/Culpeper/Live')
 editor=u.LevelSequenceEditorBlueprintLibrary
 import runpy
 take=runpy.run_path(str(Path(__file__).with_name('camera_take.py')))
@@ -60,6 +62,20 @@ start=time.time()
 deadline=None
 pending=None
 delay=0
+def finish_audit():
+    # Dedicated unsaved audit world only. Unload the USD translator while editor services still exist.
+    global stage,camera,lens,world,actors,seq
+    editor.pause()
+    editor.set_lock_camera_cut_to_viewport(False)
+    editor.close_level_sequence()
+    stage.set_root_layer('')
+    actors=[]
+    stage=camera=lens=world=seq=None
+    u.get_editor_subsystem(u.LevelEditorSubsystem).load_level('/Engine/Maps/Entry')
+    u.SystemLibrary.collect_garbage()
+    u.log('Meridian detached USD stage')
+    u.SystemLibrary.quit_editor()
+
 def tick(delta):
     global pending,delay,last,audit,deadline,start
     try:
@@ -74,7 +90,7 @@ def tick(delta):
                 u.log('Meridian audit complete')
                 audit=False
                 start=time.time()
-                deadline=start+50
+                deadline=start+18
                 return
             pending=steps.pop(0)
             jump(pending)
@@ -82,7 +98,7 @@ def tick(delta):
             return
         if deadline and time.time()>deadline:
             u.unregister_slate_post_tick_callback(handle)
-            u.SystemLibrary.quit_editor()
+            finish_audit()
             return
         path=bus/'request.json'
         if path.exists() and path.stat().st_mtime>start:
@@ -100,6 +116,6 @@ def tick(delta):
         u.log_error('Meridian bridge: '+str(exc))
         publish('error.json',dict(at=time.time(),message=str(exc)))
         u.unregister_slate_post_tick_callback(handle)
-        if audit or deadline:u.SystemLibrary.quit_editor()
+        if audit or deadline:finish_audit()
 u.EditorPythonScripting.set_keep_python_script_alive(True)
 handle=u.register_slate_post_tick_callback(tick)
